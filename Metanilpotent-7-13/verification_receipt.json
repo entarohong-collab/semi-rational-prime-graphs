@@ -1,0 +1,67 @@
+{
+  "package": "Metanilpotent-7-13",
+  "date": "2026-12-31",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "lean": {
+    "modules": 5,
+    "lines": 4713,
+    "warnings_as_errors": true,
+    "exit_codes": {
+      "lean": 0,
+      "leanchecker": 0,
+      "nanoda_bin": 0,
+      "con-ron --verified": 0,
+      "con-leche --verified": 0
+    },
+    "con-ron": "con-ron: accepted 21795 declarations (--verified)",
+    "con-leche": "con-leche: accepted 21795 declarations (--verified)",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "statements_checked": [
+      "card_filter_usr_primes_le_four",
+      "exists_metanilpotent_nprime_yStar_figure_not_semiRational",
+      "exists_metanilpotent_usr_five_and_thirteen",
+      "exists_metanilpotent_yStar_not_semiRational",
+      "exists_monomialFrame",
+      "exists_usr_zStar_not_metanilpotent",
+      "not_dvd_seven_and_thirteen_of_metanilpotent_semiRational",
+      "not_dvd_seven_and_thirteen_of_metanilpotent_usr",
+      "not_exists_metanilpotent_semiRational_gk_yStar",
+      "not_exists_metanilpotent_semiRational_gk_zStar",
+      "not_exists_metanilpotent_semiRational_nprime_yStar_complete",
+      "not_exists_metanilpotent_semiRational_nprime_yStar_figure",
+      "not_exists_metanilpotent_semiRational_nprime_zStar",
+      "not_exists_metanilpotent_usr_gk_yStar",
+      "not_exists_metanilpotent_usr_gk_zStar",
+      "not_exists_metanilpotent_usr_nprime_yStar_complete",
+      "not_exists_metanilpotent_usr_nprime_yStar_figure",
+      "not_exists_metanilpotent_usr_nprime_zStar",
+      "not_forall_exists_pow5_of_monomialFrame",
+      "reduction_to_q2_pow5_action"
+    ],
+    "independent_restatements": 9,
+    "note": "The statements listed under statements_checked were restated in an additional module, which imports the development; the axioms were determined and the export for the external checkers was made from that module. The run also contained a module with restatements of the main results that use no definition of this package (their number is given under independent_restatements); that module is not part of the package.",
+    "source_sha256": {
+      "Meta713Boundaries.lean": "bdb86fc5b27ebc9dc835cddd8c654f6e9af4778372f140931a94c7b377e650e5",
+      "Meta713Defs.lean": "dae699a40a25f92092cb47184e94697769ba702792a55266593e5af642a3d262",
+      "Meta713Main.lean": "799c061366ff7b827d73a29e3e281ff8664b8c9d861925ff7dc5d6f1188dd32c",
+      "Meta713Monomial.lean": "c61c7c5b4236be864b5b02aad0af52736c08d0bd7f32fd49ec97cbac99fe48f5",
+      "Meta713Reduction.lean": "2677ea5652966330fcaa13f7146c79bc98939dbeb8f8c4463fdbf917011f32b8"
+    }
+  },
+  "programs": {
+    "verify_metanilpotent_7_13_sr.py": {
+      "exit_code": 0,
+      "sha256": "c2b985bec0653c153ca31375a27ccd7d03be11e859c102beb58cfeb901df1f18"
+    }
+  },
+  "manuscript": {
+    "file": "Paper_Noncoexistence_7_13_Metanilpotent_SemiRational.tex",
+    "sha256": "b2475802f718bd5c698111c7f69893b152f1b38ad2d28677f1247362afae71ff",
+    "pages": 7
+  }
+}

@@ -1,0 +1,12 @@
+Non-coexistence of the primes 7 and 13 in finite metanilpotent semi-rational groups, and the prime graphs of metanilpotent USR groups
+Copyright 2026 Jae-Hwa Hong
+
+The manuscript (Paper_Noncoexistence_7_13_Metanilpotent_SemiRational.tex and the PDF made from it) is licensed under the
+Creative Commons Attribution 4.0 International License (CC BY 4.0);
+see LICENSE-CC-BY-4.0.txt.
+
+All other files (Lean sources, build files, programs, and verification
+records) are licensed under the Apache License, Version 2.0; see LICENSE.
+
+The Lean sources build on Mathlib, which is licensed separately under the
+Apache License, Version 2.0, and is not included here.

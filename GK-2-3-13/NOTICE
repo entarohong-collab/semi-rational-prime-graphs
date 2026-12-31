@@ -1,0 +1,12 @@
+The Gruenberg–Kegel graph 2 - 3 - 13 and the N-prime graph [x*] are not realized by finite solvable semi-rational groups
+Copyright 2026 Jae-Hwa Hong
+
+The manuscript (manuscript_gk_2_3_13_solvable.tex and the PDF made from it) is licensed under the
+Creative Commons Attribution 4.0 International License (CC BY 4.0);
+see LICENSE-CC-BY-4.0.txt.
+
+All other files (Lean sources, build files, programs, and verification
+records) are licensed under the Apache License, Version 2.0; see LICENSE.
+
+The Lean sources build on Mathlib, which is licensed separately under the
+Apache License, Version 2.0, and is not included here.

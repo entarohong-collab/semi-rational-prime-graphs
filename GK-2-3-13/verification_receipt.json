@@ -1,0 +1,56 @@
+{
+  "package": "GK-2-3-13",
+  "date": "2026-12-31",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "lean": {
+    "modules": 7,
+    "lines": 24871,
+    "warnings_as_errors": true,
+    "exit_codes": {
+      "lean": 0,
+      "leanchecker": 0,
+      "nanoda_bin": 0,
+      "con-ron --verified": 0,
+      "con-leche --verified": 0
+    },
+    "con-ron": "con-ron: accepted 26774 declarations (--verified)",
+    "con-leche": "con-leche: accepted 26774 declarations (--verified)",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "statements_checked": [
+      "exists_solvable_not_semiRational_gk_2_3_13",
+      "exists_solvable_usr_gk_2_3_7",
+      "not_exists_solvable_semiRational_gk_2_3_13",
+      "not_exists_solvable_semiRational_nprime_xStar",
+      "not_exists_solvable_usr_gk_2_3_13",
+      "not_exists_solvable_usr_nprime_xStar",
+      "order39_rigidity_of_no_edge_2_13"
+    ],
+    "independent_restatements": 7,
+    "note": "For the run the modules were copied to one folder, with \"_\" instead of \".\" in the module names and in the corresponding import lines; the sources were not changed otherwise. The statements listed under statements_checked were restated in an additional module, which imports the development; the axioms were determined and the export for the external checkers was made from that module. The run also contained a module with restatements of the main results that use no definition of this package (their number is given under independent_restatements); that module is not part of the package.",
+    "source_sha256": {
+      "GK2313Solvable/Boundaries.lean": "410125d208607ef9926d0d97216caa4defc9463b7e9400a002e8a40fc9d7c50c",
+      "GK2313Solvable/Defs.lean": "9588d25811fb3a0906d7928cbc43d2fbeadfcc5ee0d180237094c9ed645fe3d5",
+      "GK2313Solvable/ElementaryGroups.lean": "9251addec25e87f876c4c66e30bd485e67ae283ef6adf937348c726cce0826ca",
+      "GK2313Solvable/Elimination.lean": "204edc2d749b0e1acfeb0a8df06bedd5fd26001b552ed20730aebd65f9b049e8",
+      "GK2313Solvable/LinearBounds.lean": "e79d4e82f26b6afd476c430144ab3baa07f736e349fc3b1764c807b004b6e2f3",
+      "GK2313Solvable/Main.lean": "4690889f5dcf6fbc20ddd271eb7a86abfa7ebb29b4dee0adfed5e9510f119c23",
+      "GK2313Solvable/PGroupStructure.lean": "c8810c7a5f8f281253628c3a5920843d9823baadc1bc772c1e71ae7e48ac67bd"
+    }
+  },
+  "programs": {
+    "verify_gk_2_3_13_solvable.py": {
+      "exit_code": 0,
+      "sha256": "f34ef56e52f3de291102a666b5d6bb1e18d769e82d23789099fccae25a33fe8c"
+    }
+  },
+  "manuscript": {
+    "file": "manuscript_gk_2_3_13_solvable.tex",
+    "sha256": "edcc3874cba59898676bbb01305bcbb23ccebcba04b1eee3a35e92ff5010a91c",
+    "pages": 16
+  }
+}

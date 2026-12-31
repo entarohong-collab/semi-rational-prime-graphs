@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "If you use these results or formalizations, please cite the corresponding paper."
+title: "Two papers on prime graphs of semi-rational groups with Lean 4 proofs"
+type: software
+authors:
+  - family-names: Hong
+    given-names: Jae-Hwa
+    affiliation: "Independent Researcher, Republic of Korea"
+    orcid: "https://orcid.org/0009-0000-2426-2695"
+    email: entarohong@gmail.com
+repository-code: "https://github.com/entarohong-collab/semi-rational-prime-graphs"
+license:
+  - Apache-2.0
+  - CC-BY-4.0
+version: "1.0.0"
+date-released: 2026-12-31
+keywords:
+  - semi-rational group
+  - uniformly semi-rational group
+  - Gruenberg-Kegel graph
+  - prime graph
+  - Lean 4
+  - formal verification
+references:
+  - type: article
+    title: "The Gruenberg–Kegel graph 2 − 3 − 13 and the N-prime graph [x*] are not realized by finite solvable semi-rational groups"
+    authors:
+      - family-names: Hong
+        given-names: Jae-Hwa
+        orcid: "https://orcid.org/0009-0000-2426-2695"
+    journal: Zenodo
+    year: 2026
+    doi: 10.5281/zenodo.25819814
+    url: "https://doi.org/10.5281/zenodo.25819814"
+  - type: article
+    title: "Non-coexistence of the primes 7 and 13 in finite metanilpotent semi-rational groups, and the prime graphs of metanilpotent USR groups"
+    authors:
+      - family-names: Hong
+        given-names: Jae-Hwa
+        orcid: "https://orcid.org/0009-0000-2426-2695"
+    journal: Zenodo
+    year: 2026
+    doi: 10.5281/zenodo.25819828
+    url: "https://doi.org/10.5281/zenodo.25819828"

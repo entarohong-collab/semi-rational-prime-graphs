@@ -1,0 +1,13 @@
+name = "GK2313Solvable"
+version = "1.0.0"
+defaultTargets = ["GK2313Solvable"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+
+[[lean_lib]]
+name = "GK2313Solvable"
+globs = ["GK2313Solvable.+"]
+leanOptions = { warningAsError = true }

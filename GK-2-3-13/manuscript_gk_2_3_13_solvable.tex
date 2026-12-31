@@ -1,0 +1,631 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array,booktabs}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={The Gruenberg-Kegel Graph 2-3-13 and the N-Prime Graph [x*] Are Not Realized by Finite Solvable Semi-Rational Groups},
+  pdfauthor={Jae-Hwa Hong}
+}
+
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\Syl}{Syl}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\expG}{exp}
+\DeclareMathOperator{\Fix}{Fix}
+\DeclareMathOperator{\Inv}{Inv}
+\newcommand{\GK}{\Gamma_{\mathrm{GK}}}
+
+\title[The prime graph $2 - 3 - 13$ and solvable semi-rational groups]{The Gruenberg--Kegel Graph $2 - 3 - 13$ and the N-Prime Graph $[\mathrm{x}^*]$ Are Not Realized by Finite Solvable Semi-Rational Groups}
+
+\author{Jae-Hwa Hong}
+\address{Independent Researcher, Republic of Korea}
+\email{entarohong@gmail.com}
+
+\subjclass[2020]{Primary 20D60, 20E45; Secondary 05C25, 20C20, 20D10, 68V20}
+\keywords{Gruenberg--Kegel graph, prime graph, N-prime graph, semi-rational group, uniformly semi-rational group, solvable group, formal verification, Lean 4}
+
+\begin{document}
+
+\begin{abstract}
+The Gruenberg--Kegel graph of a finite group $G$ has the prime divisors of $|G|$ as its vertices, and two primes $p$ and $q$ are adjacent if $G$ has an element of order $pq$. The group $G$ is semi-rational if the generators of every cyclic subgroup lie in at most two conjugacy classes. Crispi, Deb\'on, Pacifici, del R\'io, and Vergani determined the Gruenberg--Kegel graphs with at most three vertices of finite solvable semi-rational groups of order coprime to $17$, up to the question whether the path $2 - 3 - 13$ occurs. Jindal and Maheshwary left open the same graph, and its N-prime analogue $[\mathrm{x}^*]$, for metanilpotent uniformly semi-rational groups. We prove that neither graph is realized by a finite solvable semi-rational group. A minimal counterexample gives rise to a faithful action of a solvable semi-rational $\{2,3\}$-group $H$ on a vector space over $\mathbb{F}_{13}$ in which certain fixed-point spaces are covered by eigenspaces of elements of order $4$. We show that $H/O_3(H)$ has one of five types and exclude each type by counting elements of order $4$, by regular orbits of $3$-groups, and by semi-rationality at elements of order $4 \cdot 3^m$. The case of character-quadratic groups that are not semi-rational is not treated. The results have been formalized in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+For a finite group $G$, let $\pi(G)$ denote the set of prime divisors of $|G|$. The \emph{Gruenberg--Kegel graph} (or \emph{prime graph}) $\GK(G)$ is the undirected graph with vertex set $\pi(G)$ in which distinct primes $p$ and $q$ are adjacent, written $p - q$, if and only if $G$ contains an element of order $pq$~\cite{Wil81,Luc99}. The \emph{N-prime graph} $\Gamma_N(G)$, introduced by Pacifici, del R\'io, and Vergani~\cite{PdRV26}, is the directed graph on $\pi(G)$ with an arc $q \to p$ ($q \neq p$) if and only if some element of order $q$ normalizes a subgroup of order $p$.
+
+An element $x \in G$ is \emph{rational} if all generators of $\langle x \rangle$ are conjugate in $G$, and \emph{semi-rational}~\cite{CD10} if there is an integer $r = r_x$ such that every generator of $\langle x \rangle$ lies in $x^G \cup (x^r)^G$. The group $G$ is \emph{semi-rational} if all its elements are, and \emph{uniformly semi-rational} (USR)~\cite{dRV26} if a single integer $m$ coprime to $\expG(G)$ can be used as $r_x$ for all $x \in G$; the case $m = -1$ gives the \emph{cut} groups~\cite{BKMdR23,DGLdR26}; for solvable rational groups see~\cite{DGLdR25}. If $G$ is solvable and semi-rational, then $\pi(G) \subseteq \{2, 3, 5, 7, 13, 17\}$ by Chillag and Dolfi~\cite{CD10}. A finite group is \emph{character-quadratic} (or \emph{quadratic rational}) if every irreducible complex character has a field of values of degree at most $2$ over $\mathbb{Q}$. Solvable groups with this property satisfy $\pi(G) \subseteq \{2, 3, 5, 7, 13\}$ by Tent~\cite{Ten12} (see also~\cite{PV26}), and the same holds for solvable USR groups~\cite{CM26}.
+
+The path $2 - 3 - 13$ was left undecided in two recent classifications.
+\begin{enumerate}
+  \item Crispi, Deb\'on, Pacifici, del R\'io, and Vergani~\cite[Theorem~B and Table~2]{CDPdRV26} determined the Gruenberg--Kegel graphs with at most three vertices for nontrivial solvable groups that are character-quadratic, or semi-rational of order coprime to $17$. Every graph in their list is realized by a solvable group that is both character-quadratic and semi-rational, with the possible exception of the graph $(s) = (2 - 3 - 13)$.
+  \item Jindal and Maheshwary~\cite[Theorems~4.1 and~6.2]{JM26} studied the prime graphs and the N-prime graphs of metanilpotent USR groups. Among the graphs on $\{2, 3, 13\}$ they left undecided the prime graph $(\mathrm{x}^*) = (2 - 3 - 13)$ and the N-prime graph $[\mathrm{x}^*]$, whose arcs are $2 \leftrightarrows 3$, $2 \to 13$, and $3 \leftrightarrows 13$.
+\end{enumerate}
+
+The main result of this paper settles these cases for all solvable semi-rational groups.
+
+\begin{theorem}\label{thm:main}
+No finite solvable semi-rational group $G$ satisfies $\GK(G) = (2 - 3 - 13)$. In particular:
+\begin{enumerate}
+  \item The graph $(s)$ of~\cite[Table~2]{CDPdRV26} is not realized by a solvable semi-rational group. Hence the graphs of~\cite[Table~2]{CDPdRV26} other than $(s)$ are precisely the Gruenberg--Kegel graphs with at most three vertices of nontrivial finite solvable semi-rational groups of order coprime to $17$.
+  \item The graph $(\mathrm{x}^*)$ of~\cite[Theorem~4.1]{JM26} is not realized by a solvable USR group; in particular, it is not realized by a metanilpotent one.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}\label{cor:nprime}
+No finite solvable semi-rational group has the N-prime graph $[\mathrm{x}^*]$ of~\cite[Theorem~6.2]{JM26}.
+\end{corollary}
+
+Theorem~\ref{thm:main} does not decide whether $(s)$ is the Gruenberg--Kegel graph of a solvable character-quadratic group: such a group need not be semi-rational, and our proof uses semi-rationality at many elements, among them those of order $13$, $39$, and $4 \cdot 3^m$.
+
+The starting point is the following statement on elements of order $39$, which holds in arbitrary finite groups.
+
+\begin{theorem}\label{thm:rigidity}
+Let $G$ be a finite group without elements of order $26$, and let $z \in G$ be a semi-rational element of order $39$. Put $x = z^3$, $y = z^{13}$, and $B_G(z) = \{u \in (\mathbb{Z}/39\mathbb{Z})^\times : z^u \in z^G\}$. Then:
+\begin{enumerate}
+  \item $|B_G(z)| = 12$, and reduction modulo $13$ induces an isomorphism $B_G(z) \to (\mathbb{Z}/13\mathbb{Z})^\times$.
+  \item The element $x$ of order $13$ is rational in $G$.
+  \item There is an element $t \in N_G(\langle z \rangle)$ of order $4$ with $t x t^{-1} = x^5$.
+  \item There is a $3$-element $u \in C_G(y) \cap N_G(\langle z \rangle)$ with $u x u^{-1} = x^3$.
+  \item There is an element $g \in N_G(\langle z \rangle)$ with $12 \mid \ord(g)$ and $g x g^{-1} = x^2$.
+\end{enumerate}
+\end{theorem}
+
+The next result shows that neither the prime $13$ nor semi-rationality can be dropped from Theorem~\ref{thm:main}.
+
+\begin{theorem}\label{thm:boundaries}
+\leavevmode
+\begin{enumerate}
+  \item The solvable group $G_{126} = (C_7 \rtimes C_6) \times C_3$ of order $126$, where $C_6$ acts faithfully on $C_7$, is uniformly semi-rational with $m = 5$, and $\GK(G_{126}) = (2 - 3 - 7)$.
+  \item The metacyclic group $G_{234} = C_{39} \rtimes C_6$ of order $234$, where a generator of $C_6$ acts on $C_{39}$ as $a \mapsto a^{17}$, satisfies $\GK(G_{234}) = (2 - 3 - 13)$ and is not semi-rational.
+\end{enumerate}
+\end{theorem}
+
+\subsection*{Outline of the proof}
+Let $G$ be a counterexample to Theorem~\ref{thm:main} of minimal order. In Section~\ref{sec:main-proof} we show that $O_2(G) = O_3(G) = 1$. The case of $O_3(G)$ is the harder one, because factoring out a minimal normal $3$-subgroup may destroy the edge $3 - 13$. It is handled by a covering argument in characteristic $3$ (Theorem~\ref{thm:subcase-A2}) and by a structure result for solvable semi-rational $\{2,3\}$-groups with cyclic Sylow $3$-subgroups (Proposition~\ref{prop:frob-comp}). It follows that $O_{13}(G)$ is abelian and self-centralizing, and that $H = G/O_{13}(G)$ is a solvable semi-rational $\{2,3\}$-group with a unique involution $z$. The group $H$ acts faithfully on the $\mathbb{F}_{13}$-space $V = \Omega_1(O_{13}(G))$, and $z$ acts as $-1$. By Theorem~\ref{thm:rigidity}, for every $y \in H$ of order $3$, the space $C_V(y)$ is covered by the $5$-eigenspaces of the elements of order $4$ in $N_H(\langle y \rangle)$.
+
+In Section~\ref{sec:pgroup} we prove that $H/O_3(H)$ is isomorphic to $C_4$, $Q_8$, $Q_{16}$, $\SL_2(3)$, or $2.S_4$. Section~\ref{sec:linear} contains the linear results on $3$-subgroups $K$ of $\GL_d(\mathbb{F}_{13})$: the bound $3^{d-1}$ for the number of elements of $K$ inverted by an element $q \in N_{\GL_d(\mathbb{F}_{13})}(K)$ with $q^2 = -1$ (Theorem~\ref{thm:inv-bound}), and the existence of two regular orbits (Theorem~\ref{thm:regular}). In Section~\ref{sec:elim} we exclude the five types. For the types $C_4$ and $2.S_4$ the argument is short. For the other three types, counting forces $\dim C_V(y) = 2$ for every $y \in H$ of order $3$ with $C_V(y) \neq 0$, and it determines the action of $C_{O_3(H)}(y)$ on $C_V(y)$; see Proposition~\ref{prop:local}. A single two-dimensional space does admit such a covering: the group $(C_3 \times C_3) \rtimes Q_8$ of order $72$ in $\GL_2(\mathbb{F}_{13})$ has exactly $14$ elements of order $4$, and their $5$-eigenspaces are the $14$ lines of $\mathbb{F}_{13}^2$. The contradiction is therefore obtained on the whole space $V$. A dimension count for a subgroup $C_3 \times C_3$ shows that $C_{O_3(H)}(y)$ is never elementary abelian (Lemma~\ref{lem:notelab}), whereas it is elementary abelian for some $y$ with $C_V(y) \neq 0$.
+
+The results of this paper have been formalized in Lean~4; see Section~\ref{sec:formal}.
+
+\section{\texorpdfstring{Preliminaries and Elements of Order $39$}{Preliminaries and Elements of Order 39}}\label{sec:prelim}
+
+All groups are finite. For $x \in G$ of order $n$ we put
+\[
+  B_G(x) = \bigl\{u \in (\mathbb{Z}/n\mathbb{Z})^\times : x^u \in x^G\bigr\} \cong N_G(\langle x \rangle)/C_G(x).
+\]
+Quotients of semi-rational groups are semi-rational, because every integer coprime to the order of the image of $x$ is congruent, modulo that order, to an integer coprime to $\ord(x)$.
+
+\begin{lemma}\label{lem:basic}
+\leavevmode
+\begin{enumerate}
+  \item If $x \in G$ is semi-rational of order $n$, then $B_G(x)$ has index at most $2$ in $(\mathbb{Z}/n\mathbb{Z})^\times$. In particular, $|B_G(x)| \ge \varphi(n)/2$, and $u^2 \in B_G(x)$ for all $u \in (\mathbb{Z}/n\mathbb{Z})^\times$.
+  \item If $G$ has a semi-rational element of order $13$, then $G$ has an element of order $6$.
+  \item If $\Gamma_N(G) = [\mathrm{x}^*]$, then $\GK(G) = (2 - 3 - 13)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) If $u, v \notin B_G(x)$, then $x^u$ and $x^v$ are both conjugate to $x^r$, so $vu^{-1} \in B_G(x)$.
+
+(2) Let $x$ be such an element. By (1), $B_G(x)$ has order $6$ or $12$ in the cyclic group $(\mathbb{Z}/13\mathbb{Z})^\times$, so it contains an element of order $6$. An element of $N_G(\langle x \rangle)$ that induces it has order divisible by $6$.
+
+(3) The arc $3 \to 2$ gives an element of order $3$ that normalizes, hence centralizes, a subgroup of order $2$, so there is an element of order $6$. The arc $13 \to 3$ gives an element of order $13$ that normalizes a subgroup of order $3$. It centralizes this subgroup, since $|\Aut(C_3)| = 2$, so there is an element of order $39$. If $g \in G$ had order $26$, then $g^2$ would centralize $\langle g^{13} \rangle$, and $13 \to 2$ would be an arc of $\Gamma_N(G)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rigidity}]
+By Lemma~\ref{lem:basic}(1), $|B_G(z)| \ge \varphi(39)/2 = 12$. Let $\psi \colon (\mathbb{Z}/39\mathbb{Z})^\times \to (\mathbb{Z}/13\mathbb{Z})^\times$ be the reduction map. Its kernel is $\{1, 14\}$. Suppose that $14 \in B_G(z)$, and let $g \in G$ satisfy $g z g^{-1} = z^{14}$. Then $g$ centralizes $x$ and inverts $y$. Hence $\ord(g)$ is even, a power of $g$ is an involution commuting with $x$, and $G$ has an element of order $26$, a contradiction. So $\psi$ is injective on $B_G(z)$, and (1) follows by comparing orders. Since $x^u$ is conjugate to $x$ for all $u \in \psi(B_G(z))$, we get (2).
+
+(3) Let $h \in N_G(\langle z \rangle)$ satisfy $hxh^{-1} = x^5$. Write $\ord(h) = 2^a m$ with $m$ odd. The $2$-element $h^m$ maps $x$ to $x^{5^m}$, where $5^m \equiv 5$ or $5^m \equiv 8 = 5^3 \pmod{13}$. Let $t = h^m$ in the first case and $t = h^{3m}$ in the second. Then $txt^{-1} = x^5$. The $2$-element $t^4$ commutes with $x$, so $t^4 = 1$, because $G$ has no element of order $26$. Since $t^2xt^{-2} = x^{-1}$, we have $\ord(t) = 4$.
+
+(4) Let $w \in B_G(z)$ be the preimage of $3 \in (\mathbb{Z}/13\mathbb{Z})^\times$. It has order $3$, so $w \equiv 1 \pmod 3$. An element $h$ with $hzh^{-1} = z^w$ centralizes $y$. Write $\ord(h) = 3^b m$ with $3 \nmid m$. The element $h^m$ maps $x$ to $x^{3^m}$, and $3^m \equiv 3$ or $9 \pmod{13}$. So $u = h^m$ or $u = h^{2m}$ has the required properties.
+
+(5) Let $g \in N_G(\langle z \rangle)$ satisfy $gxg^{-1} = x^2$. Since $2$ has order $12$ modulo $13$, $12 \mid \ord(g)$.
+\end{proof}
+
+\section{\texorpdfstring{The Structure of $H/O_3(H)$}{The Structure of H/O3(H)}}\label{sec:pgroup}
+
+We assemble the structural tools needed for finite solvable $\{2,3\}$-groups. For a finite group $G$ and a prime $p$, $O_p(G)$ denotes the largest normal $p$-subgroup and $O_{p'}(G)$ the largest normal $p'$-subgroup. For an automorphism $\tau$ of a finite group $P$ with $\tau^2 = 1$ we write
+\[
+  \Inv_P(\tau) = \{x \in P : \tau(x) = x^{-1}\}, \qquad \Fix_P(\tau) = \{x \in P : \tau(x) = x\}.
+\]
+
+\begin{lemma}[Standard tools]\label{lem:elem-tools}
+\leavevmode
+\begin{enumerate}
+  \item If $G$ is finite solvable and $O_q(G) = 1$ for all primes $q \neq p$, then $C_G(O_p(G)) \le O_p(G)$.
+  \item If an involution $\tau$ acts fixed-point-freely on a finite group $K$ of odd order, then $K$ is abelian and $\tau$ inverts every element of $K$.
+  \item Let $P$ be a finite $3$-group and $\tau \in \Aut(P)$ with $\tau^2 = 1$. Then $|\Inv_P(\tau)| \cdot |\Fix_P(\tau)| = |P|$, and $|\Inv_P(\tau)| = |\Inv_N(\tau)| \cdot |\Inv_{P/N}(\bar{\tau})|$ for every $\tau$-invariant normal subgroup $N \trianglelefteq P$.
+  \item (Coprime fixed points.) Let $A$ be a finite group acting on a finite solvable group $G$, and let $N \trianglelefteq G$ be $A$-invariant with $\gcd(|A|, |G|) = 1$. Then $C_{G/N}(A) = C_G(A)N/N$.
+  \item (Burnside.) Let $P$ be a finite $p$-group with Frattini subgroup $\Phi(P)$. An automorphism of $P$ of order prime to $p$ that induces the identity on $P/\Phi(P)$ is the identity.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Items (1), (2), (4), and (5) are standard; see Gorenstein~\cite[Chapters~5, 6, and~10]{Gor80}. For (3), put $f(g) = g^{-1}\tau(g)$. Then $\tau(f(g)) = f(g)^{-1}$, and $f(g) = f(h)$ if and only if $hg^{-1} \in \Fix_P(\tau)$, so the nonempty fibres of $f \colon P \to \Inv_P(\tau)$ have size $|\Fix_P(\tau)|$. Every $x \in \Inv_P(\tau)$ has odd order, so $x = y^2$ with $y \in \langle x \rangle \subseteq \Inv_P(\tau)$, and $f(y^{-1}) = y\tau(y)^{-1} = y^2 = x$; thus $f$ is onto. This proves the first equality. By (4), $|\Fix_P(\tau)| = |\Fix_N(\tau)| \cdot |\Fix_{P/N}(\bar{\tau})|$, and the second equality follows by division.
+\end{proof}
+
+\begin{lemma}\label{lem:noncyclic}
+Let $K$ be a finite $3$-group and $\sigma \in \Aut(K)$ with $\sigma^2 = 1$. If $K$ is not cyclic, then $K$ has a $\sigma$-invariant normal subgroup that is elementary abelian and not cyclic.
+\end{lemma}
+
+\begin{proof}
+If some $\sigma$-invariant abelian normal subgroup $B$ is not cyclic, then $\{b \in B : b^3 = 1\}$ is the required subgroup. Suppose that all such subgroups are cyclic, and let $A = \langle a \rangle$ be a maximal one, of order $3^n$. We claim $C_K(A) = A$. Otherwise $C_K(A)/A$ is a nontrivial normal $\sigma$-invariant subgroup of $K/A$, so it contains a central subgroup of $K/A$ of order $3$ that is $\sigma$-invariant (the elements of order dividing $3$ in the center of $K/A$ that lie in $C_K(A)/A$ form an $\mathbb{F}_3\langle \sigma \rangle$-module, and $\sigma$ is diagonalizable on it). Its preimage in $K$ is abelian, normal, $\sigma$-invariant, and larger than $A$, a contradiction.
+
+Hence $K/A$ embeds in $\Aut(A)$, whose Sylow $3$-subgroup is cyclic. If $K = A$, then $K$ is cyclic, contrary to assumption. Otherwise $n \ge 2$, and the unique subgroup $B/A$ of order $3$ of $K/A$ is $\sigma$-invariant; write $B = A\langle b \rangle$, where $b$ acts on $A$ as $a \mapsto a^{1 \pm 3^{n-1}}$. Then $[B, B] = \langle a^{3^{n-1}} \rangle$ is central of order $3$, so $x \mapsto x^3$ is a homomorphism on $B$. Since $b^3 \in C_A(b) = \langle a^3 \rangle$, its image is $\langle a^3 \rangle$, of order $3^{n-1}$, so its kernel has order $3^{n+1}/3^{n-1} = 9$ and exponent $3$. This kernel is characteristic in $B$, hence normal in $K$ and $\sigma$-invariant, and it is abelian and not cyclic, a contradiction.
+\end{proof}
+
+\begin{proposition}[$2$-groups with a unique involution]\label{prop:2group}
+Let $S$ be a finite $2$-group with a unique involution.
+\begin{enumerate}
+  \item $S$ is cyclic or generalized quaternion $Q_{2^n}$ \textup{(}$n \ge 3$\textup{)}.
+  \item If $S$ admits an automorphism of order $3$, then $S \cong Q_8$.
+  \item If $S$ is semi-rational, then $S \in \{C_2, C_4, Q_8, Q_{16}\}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) This is a classical theorem; see~\cite[Chapter~5]{Gor80}.
+
+(2) If $S$ is cyclic, then $\Aut(S)$ is a $2$-group. If $S \cong Q_{2^n}$ with $n \ge 4$, then $S$ has a unique cyclic subgroup $C$ of index $2$. An automorphism of order $3$ acts trivially on $C$, because $\Aut(C)$ is a $2$-group, and on $S/C$, so it is trivial. Hence $S \cong Q_8$.
+
+(3) For a cyclic group of order $m$, semi-rationality means $\varphi(m) \le 2$, so a cyclic $S$ has order $2$ or $4$. If $S \cong Q_{2^n}$ with $n \ge 5$, let $a$ be a generator of its cyclic subgroup of index $2$. Then $B_S(a) = \{\pm 1\}$ while $\varphi(\ord(a))/2 = 2^{n-3} \ge 4$, contradicting Lemma~\ref{lem:basic}(1).
+\end{proof}
+
+\begin{theorem}[Five types of $H/O_3(H)$]\label{thm:5types}
+Let $H$ be a finite solvable semi-rational $\{2,3\}$-group with a unique involution $z$, and assume that $H$ contains an element of order $4$. Then $\overline{H} = H/O_3(H)$ is isomorphic to one of
+\[
+  C_4, \qquad Q_8, \qquad Q_{16}, \qquad \SL_2(3), \qquad 2.S_4,
+\]
+where $2.S_4$ is the binary octahedral group, the double cover of $S_4$ with Sylow $2$-subgroup $Q_{16}$.
+\end{theorem}
+
+\begin{proof}
+Let $S \in \Syl_2(\overline{H})$. Since $O_3(H)$ has odd order, $S$ is isomorphic to a Sylow $2$-subgroup of $H$, so it has a unique involution and an element of order $4$, and $\overline{H}$ has the unique involution $\bar{z}$. By Proposition~\ref{prop:2group}(1), $S$ is cyclic or generalized quaternion. Let $a \in S$ generate a cyclic subgroup of maximal order $2^m$. The group $B_{\overline{H}}(a) \cong N_{\overline{H}}(\langle a \rangle)/C_{\overline{H}}(a)$ is a $2$-group, so it is realized by $2$-elements that lie in a common Sylow $2$-subgroup with $a$. If $S$ is cyclic, then $|B_{\overline{H}}(a)| = 1$; if $S$ is generalized quaternion and $m \ge 3$, then $\langle a \rangle$ has index $2$ in every Sylow $2$-subgroup containing it, so $|B_{\overline{H}}(a)| \le 2$. Since $\overline{H}$ is semi-rational, Lemma~\ref{lem:basic}(1) gives $2^{m-1} \le 2$ in the first case and $2^{m-1} \le 4$ in the second. Therefore $S \in \{C_4, Q_8, Q_{16}\}$.
+
+If $3 \nmid |\overline{H}|$, then $\overline{H} = S$. Suppose $3 \mid |\overline{H}|$, and let $Q = O_2(\overline{H})$. Since $O_3(\overline{H}) = 1$, Lemma~\ref{lem:elem-tools}(1) gives $C_{\overline{H}}(Q) \le Q$, so an element of order $3$ of $\overline{H}$ induces an automorphism of order $3$ on $Q$, and $Q \cong Q_8$ by Proposition~\ref{prop:2group}(2). Hence $\overline{H}/Q$ embeds in $\mathrm{Out}(Q_8) \cong S_3$ with order divisible by $3$. If $\overline{H}/Q \cong C_3$, then $\overline{H} \cong Q_8 \rtimes C_3 \cong \SL_2(3)$. If $\overline{H}/Q \cong S_3$, then $\overline{H}/\langle \bar{z} \rangle$ is an extension of its self-centralizing normal four-group $Q/\langle \bar{z} \rangle$ by $S_3$, hence isomorphic to $S_4$. Moreover $|S| = 16$, so $S \cong Q_{16}$, and $\overline{H} \cong 2.S_4$.
+\end{proof}
+
+We also need the following statement for Case~A2.1 in Section~\ref{sec:main-proof}.
+
+\begin{proposition}\label{prop:frob-comp}
+Let $H_0$ be a finite solvable semi-rational $\{2,3\}$-group with cyclic Sylow $3$-subgroups, a unique involution, and an element of order $12$. Then $H_0$ has a unique subgroup $\langle c \rangle$ of order $3$. If moreover $c \in Z(H_0)$, then $H_0 = \langle c \rangle \times S_2$, where $S_2 \in \Syl_2(H_0)$ is semi-rational with a unique involution.
+\end{proposition}
+
+\begin{proof}
+Let $P = O_3(H_0)$. If $P = 1$, then $H_0 \in \{\SL_2(3), 2.S_4\}$ by Theorem~\ref{thm:5types}, since $3$ divides $|H_0|$. In both groups the centralizer of an element of order $3$ has order $6$, so there is no element of order $12$, a contradiction. Hence $P \neq 1$. Every Sylow $3$-subgroup of $H_0$ is cyclic and contains $P$, so its unique subgroup of order $3$ is that of $P$. This proves the first statement.
+
+Let $c \in Z(H_0)$, and suppose that $H_0$ contains an element $w$ of order $9$. By Lemma~\ref{lem:basic}(1), $|B_{H_0}(w)| \ge \varphi(9)/2 = 3$, so the subgroup $B_{H_0}(w)$ of $(\mathbb{Z}/9\mathbb{Z})^\times \cong C_6$ has an element of order $3$. It is realized by a $3$-element $x$ with $xwx^{-1} \neq w$. Then $\langle w, x \rangle$ is a nonabelian $3$-group, contradicting the cyclicity of the Sylow $3$-subgroups. Thus $\langle c \rangle$ is a central Sylow $3$-subgroup, and $H_0 = \langle c \rangle \times S_2$ by the Schur--Zassenhaus theorem. The quotient $S_2 \cong H_0/\langle c \rangle$ is semi-rational.
+\end{proof}
+
+\section{\texorpdfstring{Linear Groups over $\mathbb{F}_{13}$ and Involutions}{Linear Groups over F13 and Involutions}}\label{sec:linear}
+
+In $\mathbb{F}_{13}$ we have $5^2 = 8^2 = -1$ and $5 \cdot 8 = 1$; the cube roots of unity are $1, 3, 9$; and $5$ and $8$ are not squares, the nonzero squares being $1, 3, 4, 9, 10, 12$. For a linear map $g$ and a scalar $\lambda$, $E_\lambda(g)$ denotes the $\lambda$-eigenspace of $g$.
+
+\begin{lemma}[Half-dimensional eigenspaces and unions]\label{lem:half-dim}
+Let $V$ be a nonzero finite-dimensional $\mathbb{F}_{13}$-vector space, and let $q \in \GL(V)$ satisfy $q^2 = -I_V$ and be conjugate to $q^{-1}$ in $\GL(V)$.
+\begin{enumerate}
+  \item $V = E_5(q) \oplus E_8(q)$ and $\dim E_5(q) = \dim E_8(q) = \frac{1}{2}\dim V$.
+  \item If $y \in \GL(V)$ satisfies $y^3 = I_V$ and $qyq^{-1} = y^{-1}$, then $q$ preserves $E_1(y)$, and $\dim(E_5(q) \cap E_1(y)) = \frac{1}{2}\dim E_1(y)$.
+  \item If $\dim V = 2r$ and $\mathcal{F}$ is a family of at most $13^r$ subspaces of dimension at most $r$, then $\bigcup_{W \in \mathcal{F}} W \neq V$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) The polynomial $X^2 + 1 = (X - 5)(X - 8)$ splits with distinct roots. Since $5^{-1} = 8$, we have $E_8(q) = E_5(q^{-1})$, which has the same dimension as $E_5(q)$.
+
+(2) Since $qyq^{-1} = y^{-1}$, $q$ preserves $E_1(y)$ and interchanges $E_3(y)$ and $E_9(y)$. On $E_3(y) \oplus E_9(y)$ the eigenspaces $E_{\lambda}(q)$ with $\lambda \in \{5, 8\}$ are $\{v + \lambda^{-1} q(v) : v \in E_3(y)\}$, so both have dimension $\dim E_3(y)$. As $V = E_1(y) \oplus E_3(y) \oplus E_9(y)$, (1) shows that the two eigenspaces of $q$ on $E_1(y)$ also have equal dimension.
+
+(3) The union contains at most $13^r(13^r - 1) < 13^{2r} - 1$ nonzero vectors.
+\end{proof}
+
+\begin{theorem}[$3$-subgroups of $\GL_d(\mathbb{F}_{13})$]\label{thm:gl-3bound}
+Let $P$ be a finite $3$-group acting faithfully on $V \cong \mathbb{F}_{13}^d$ \textup{(}$d \ge 1$\textup{)}. Then $|P| \le 3^{d + v_3(d!)} \le 3^{2d-1}$. If $P$ is abelian, then $|P| \le 3^d$.
+\end{theorem}
+
+\begin{proof}
+Since $13 \equiv 4 \pmod 9$, lifting the exponent gives $v_3(13^k - 1) = 1 + v_3(k)$ for all $k \ge 1$. As $|\GL_d(\mathbb{F}_{13})| = 13^{\binom{d}{2}} \prod_{k=1}^d (13^k - 1)$, its $3$-part is $3^{d + v_3(d!)}$. By Legendre's formula $v_3(d!) < \sum_{j \ge 1} d/3^j = d/2$, so
+\begin{equation}\label{eq:legendre}
+  2 v_3(d!) \le d - 1,
+\end{equation}
+and $d + v_3(d!) \le 2d - 1$. If $P$ is abelian, decompose $V$ into irreducible $P$-submodules. The image of $P$ on a submodule of dimension $f$ is cyclic of order dividing $13^f - 1$, hence of order at most $3^{1 + v_3(f)} \le 3^f$, and the product of these bounds is at most $3^d$.
+\end{proof}
+
+\begin{theorem}[Involution index]\label{thm:inv-bound}
+Let $K \le \GL(V)$ be a $3$-group, where $V \cong \mathbb{F}_{13}^d$ and $d \ge 1$, and let $q \in \GL(V)$ satisfy $q^2 = -I_V$ and $qKq^{-1} = K$. Let $\sigma$ be the automorphism $k \mapsto qkq^{-1}$ of $K$. Then
+\[
+  |\Inv_K(\sigma)| \le 3^{d-1}.
+\]
+\end{theorem}
+
+\begin{proof}
+Note that $\sigma^2 = 1$. We argue by induction on $d$. If $d = 1$, then $q$ commutes with $K$, so $\Inv_K(\sigma) = 1$. Let $d \ge 2$.
+
+\emph{Reducible case.} If $V$ is reducible under $K\langle q \rangle$, then $V = U \oplus U'$ with nonzero invariant subspaces by Maschke's theorem. Restriction embeds $\Inv_K(\sigma)$ into the product of the corresponding sets for the images of $K$ on $U$ and on $U'$, so $|\Inv_K(\sigma)| \le 3^{\dim U - 1} \cdot 3^{\dim U' - 1} < 3^{d-1}$.
+
+From now on $V$ is irreducible under $K\langle q \rangle$. We shall use the following observation. Let $X$ and $X'$ be $M$-invariant subspaces with $X \cap X' = 0$ that are interchanged by $q$, where $M$ is a $\sigma$-invariant subgroup of $K$. If $x \in \Inv_M(\sigma)$, then $x^{-1} = qxq^{-1}$, so the action of $x$ on $X'$ is determined by its action on $X$. By Theorem~\ref{thm:gl-3bound},
+\begin{equation}\label{eq:swapped}
+  \text{the image of } \Inv_M(\sigma) \text{ in } \GL(X \oplus X') \text{ has at most } 3^{2\dim X - 1} \text{ elements.}
+\end{equation}
+
+\emph{$K$ cyclic.} An automorphism of order at most $2$ of a cyclic $3$-group is $\pm 1$. If $\sigma = 1$, then $\Inv_K(\sigma) = 1$. Let $\sigma = -1$ and $K \neq 1$. The element $q$ permutes the homogeneous components of $V|_K$, and $q^2$ fixes them, so by irreducibility there are at most two. If there are two, they are interchanged by $q$, and~\eqref{eq:swapped} with $M = K$ gives $|\Inv_K(\sigma)| \le 3^{d-1}$. If there is only one, then $\mathbb{F}_{13}[K] \subseteq \mathrm{End}(V)$ is a field $\mathbb{F}_{13^f}$, where $f$ is the multiplicative order of $13$ modulo $|K|$. Conjugation by $q$ induces an automorphism of this field that inverts $K$, so it has order $2$, and $f$ is even. But $f$ is a power of $3$ because $13 \equiv 1 \pmod 3$, a contradiction.
+
+\emph{$K$ not cyclic.} By Lemma~\ref{lem:noncyclic}, $K$ has a $\sigma$-invariant normal subgroup $A$ that is elementary abelian and not cyclic. Since $\mathbb{F}_{13}$ contains the cube roots of unity, $V$ is the direct sum of the eigenspaces $V_1, \dots, V_t$ of $A$ for distinct characters. Here $t \ge 2$, as $A$ is not cyclic and hence does not act by scalars. The group $K\langle q \rangle$ permutes the $V_i$, transitively by irreducibility, so $\dim V_i = d/t =: d_0$. Let $M$ be the kernel of the action of $K$ on $\{V_1, \dots, V_t\}$. By Lemma~\ref{lem:elem-tools}(3),
+\[
+  |\Inv_K(\sigma)| \le |\Inv_M(\sigma)| \cdot |K/M|, \qquad |K/M| \le 3^{v_3(t!)}.
+\]
+Suppose that $q$ interchanges $p$ pairs of the $V_i$ and fixes the remaining $f = t - 2p$. By~\eqref{eq:swapped}, each interchanged pair contributes a factor of at most $3^{2d_0 - 1}$ to $|\Inv_M(\sigma)|$, and by induction each fixed $V_i$ contributes at most $3^{d_0 - 1}$. Hence
+\[
+  |\Inv_K(\sigma)| \le 3^{p(2d_0 - 1) + f(d_0 - 1) + v_3(t!)} = 3^{d - (p + f) + v_3(t!)}.
+\]
+Finally $p + f \ge \lceil t/2 \rceil \ge 1 + v_3(t!)$ by~\eqref{eq:legendre}, which completes the proof.
+\end{proof}
+
+\begin{theorem}[Regular orbits]\label{thm:regular}
+Let $K$ be a finite $3$-group acting faithfully on a nonzero finite-dimensional $\mathbb{F}_{13}$-vector space $V$. Then $K$ has at least two regular orbits on $V$.
+\end{theorem}
+
+\begin{proof}
+This is a special case of known results on regular orbits of nilpotent groups (cf.\ Hargraves~\cite{Har81}); we include a short proof. We use induction on $d = \dim V$.
+
+If $V = V_1 \oplus V_2$ with nonzero $K$-invariant subspaces, let $K_i$ be the image of $K$ in $\GL(V_i)$. If the stabilizer of $v_i \in V_i$ in $K_i$ is trivial for $i = 1, 2$, then the stabilizer of $v_1 + v_2$ in $K$ is trivial. By induction there are at least $2|K_1| \cdot 2|K_2| \ge 4|K|$ such vectors.
+
+Let $V$ be irreducible. If $K$ is cyclic, then every nontrivial element of $K$ fixes only $0$, so all orbits on $V \setminus \{0\}$ are regular. Their number $(13^d - 1)/|K|$ is a multiple of $4$, since $|K|$ is odd.
+
+If $K$ is not cyclic, Lemma~\ref{lem:noncyclic} with $\sigma = 1$ provides a noncyclic elementary abelian normal subgroup $A$, and $V|_A$ is not homogeneous. The stabilizer in $K$ of a homogeneous component is a proper subgroup, hence contained in a normal subgroup $N$ of index $3$. By Clifford's theorem, $V = X_1 \oplus X_2 \oplus X_3$, where the $X_i$ are $N$-invariant and permuted cyclically by $K/N$. Let $m$ be the order of the image of $N$ in $\GL(X_1)$, which is the same for all $X_i$. By induction the number of vectors in $X_i$ with trivial stabilizer in this image is $sm$ with $s \ge 2$. Fix $g_0 \in K$ with $g_0 X_1 = X_2$, and choose such vectors $v_i \in X_i$ with $v_2 \notin N g_0 v_1$. The number of choices is at least $sm \cdot (s-1)m \cdot sm \ge 4m^3$. Suppose $g \in K$ fixes $v = v_1 + v_2 + v_3$. If $g \in N$, then $g$ acts trivially on every $X_i$, so $g = 1$. If $g \notin N$, then $g$ or $g^2$ maps $X_1$ to $X_2$, hence $v_1$ to $v_2$, and it lies in $g_0 N = N g_0$, contrary to the choice of $v_2$. Thus all these vectors $v$ have trivial stabilizer. Since $|K| = 3|N| \le 3m^3$, there are at least $4m^3/|K| \ge 4/3$, hence at least two, regular orbits.
+\end{proof}
+
+\begin{corollary}\label{cor:scalar}
+Let $P$ be a finite $3$-group acting \textup{(}not necessarily faithfully\textup{)} on a nonzero finite-dimensional $\mathbb{F}_{13}$-vector space $W$. If for every $w \in W \setminus \{0\}$ there is $u \in P$ with $uw = 3w$, then some element of $P$ acts on $W$ as the scalar $3$.
+\end{corollary}
+
+\begin{proof}
+Let $\widehat{P}$ be the image of $P$ in $\GL(W)$. The $3$-group $\widehat{P}\langle 3I_W \rangle$ has a regular orbit by Theorem~\ref{thm:regular}; let $w$ be a vector in it. If $u \in \widehat{P}$ satisfies $uw = 3w$, then $(3I_W)^{-1}u$ fixes $w$, so $u = 3I_W$.
+\end{proof}
+
+The following statement in characteristic $3$ is needed for Case~A2.2 in Section~\ref{sec:main-proof}.
+
+\begin{theorem}\label{thm:subcase-A2}
+Let $K$ be a finite abelian $13$-group acting on a finite-dimensional $\mathbb{F}_3$-vector space $U$, and let $z_0 \in \GL(U)$ be an involution with $z_0kz_0 = k^{-1}$ for all $k \in K$. Let $U_0 \le U$ be an irreducible $K$-submodule on which $K$ acts nontrivially, and put $W = U_0 + z_0U_0$. Then there is a nonzero vector $w \in W$ with $kz_0w \neq w$ for all $k \in K$.
+\end{theorem}
+
+\begin{proof}
+Let $\overline{K} \neq 1$ be the image of $K$ in $\GL(U_0)$. By Schur's lemma, $\mathbb{F}_3[\overline{K}] \subseteq \mathrm{End}(U_0)$ is a finite field $F$, $U_0$ is a one-dimensional $F$-space, and $\overline{K}$ is cyclic, say of order $13^e$ with $e \ge 1$. Hence $d := \dim_{\mathbb{F}_3} U_0$ is the multiplicative order of $3$ modulo $13^e$. Since $3^3 - 1 = 2 \cdot 13$, this order is $d = 3 \cdot 13^{e-1}$, which is odd.
+
+We claim that $U_0 \cap z_0U_0 = 0$. Otherwise $U_0 = z_0U_0$, because $z_0U_0$ is also an irreducible $K$-submodule. Conjugation by $z_0$ then induces an automorphism of the field $F$ that inverts $\overline{K}$. Since $\overline{K}$ has odd order greater than $1$, this automorphism has order $2$, which is impossible because $|F| = 3^d$ with $d$ odd.
+
+Thus $W = U_0 \oplus z_0U_0$ has dimension $2d$. For $k \in K$, the operator $kz_0$ interchanges the two summands, and its square is $1$, so $F_k := \{w \in W : kz_0w = w\}$ has dimension $d$. If $k$ acts trivially on $U_0$, then $k(z_0v) = z_0(k^{-1}v) = z_0v$ for $v \in U_0$, so $k$ acts trivially on $W$. Therefore $F_k$ depends only on the image of $k$ in $\overline{K}$, and the union of all $F_k$ contains at most $13^e(3^d - 1)$ nonzero vectors. Since $3^d = 27^{13^{e-1}} \ge 27 \cdot 13^{e-1} > 13^e$, this number is less than $(3^d + 1)(3^d - 1) = |W \setminus \{0\}|$.
+\end{proof}
+
+\section{\texorpdfstring{Elimination of the Five Types of $H/O_3(H)$}{Elimination of the Five Types of H/O3(H)}}\label{sec:elim}
+
+Throughout this section, $H$ is a finite solvable semi-rational $\{2,3\}$-group with a unique involution $z$, and $\rho \colon H \hookrightarrow \GL(V)$ is a faithful representation on a finite-dimensional $\mathbb{F}_{13}$-vector space with $\rho(z) = -I_V$. We usually write $hv$ for $\rho(h)v$. We consider the following hypothesis.
+
+\begin{quote}
+\textbf{(R39)} For every $y \in H$ of order $3$ and every nonzero $v \in C_V(y)$, there exist:
+\begin{itemize}
+  \item $t \in N_H(\langle y \rangle)$ of order $4$ with $tv = 5v$,
+  \item a $3$-element $u \in C_H(y)$ with $uv = 3v$, and
+  \item $g \in N_H(\langle y \rangle)$ with $12 \mid \ord(g)$ and $gv = 2v$.
+\end{itemize}
+\end{quote}
+
+\begin{theorem}\label{thm:master-elim}
+Let $H$ and $\rho$ be as above, and suppose that $C_V(y) \neq 0$ for some $y \in H$ of order $3$. Then \textup{(R39)} fails.
+\end{theorem}
+
+The proof occupies the rest of the section. We assume (R39) and derive a contradiction. Put $K = O_3(H)$ and $\overline{H} = H/K$, and denote images in $\overline{H}$ by bars. By (R39), $H$ contains elements of order $4$ and $12$, so Theorem~\ref{thm:5types} applies.
+
+\subsection{Preliminary observations}
+
+\begin{lemma}\label{lem:obs}
+Let $w \neq 1$ be a $3$-element of $H$.
+\begin{enumerate}
+  \item If $x \in H$ has odd order and $xwx^{-1} = w^k$, then $k \equiv 1 \pmod 3$.
+  \item If $q \in C_H(w)$ has order $4$, then there are $h \in H$ and an integer $k$ prime to $6$ with $k \not\equiv 1 \pmod{12}$, $hqh^{-1} = q^k$, and $hwh^{-1} = w^k$.
+  \item Suppose that $H$ has no element of order $16$, and let $a \in H$ have order $8$ with $B_H(a) = \{\pm 1\}$. If $\ord(w) = 3$, then $aw \neq wa$.
+\end{enumerate}
+Both \textup{(1)} and \textup{(2)} hold in every quotient of $H$ by a normal $3$-subgroup.
+\end{lemma}
+
+\begin{proof}
+(1) The element $x$ induces an automorphism of odd order on $\langle w \rangle / \langle w^3 \rangle \cong C_3$, which is therefore trivial.
+
+(2) The element $qw$ has order $4 \cdot 3^m$ with $m \ge 1$. By Lemma~\ref{lem:basic}(1), $B_H(qw)$ has index at most $2$ in $(\mathbb{Z}/4 \cdot 3^m\mathbb{Z})^\times$, so its image in $(\mathbb{Z}/12\mathbb{Z})^\times \cong C_2 \times C_2$ is not trivial. Hence $h(qw)h^{-1} = (qw)^k$ with $k \not\equiv 1 \pmod{12}$, and taking $2$-parts and $3$-parts gives the claim.
+
+(3) Suppose that $aw = wa$. By Lemma~\ref{lem:basic}(1), $|B_H(aw)| \ge \varphi(24)/2 = 4$, whereas $B_H(aw) \subseteq \{\pm 1\} \times (\mathbb{Z}/3\mathbb{Z})^\times$ in $(\mathbb{Z}/8\mathbb{Z})^\times \times (\mathbb{Z}/3\mathbb{Z})^\times$. So equality holds, and some $h \in H$ centralizes $a$ and inverts $w$. Replacing $h$ by an odd power, we may assume that $h$ is a $2$-element. The abelian $2$-group $\langle a, h \rangle$ has a unique involution, hence is cyclic. As $H$ has no element of order $16$, it equals $\langle a \rangle$. Thus $h \in \langle a \rangle$ centralizes $w$, a contradiction.
+
+The proofs of (1) and (2) only use that the group is semi-rational.
+\end{proof}
+
+For $y \in H$ of order $3$ with $W_y := C_V(y) \neq 0$, put $N_y = N_H(\langle y \rangle)$. This group acts on $W_y$; we denote images in $\GL(W_y)$ by hats. By (R39),
+\begin{equation}\label{eq:cover}
+  W_y = \bigcup_{t} E_5(\hat{t}\,), \qquad t \in N_y,\ \ord(t) = 4.
+\end{equation}
+If $\dim W_y = 2r$ and $\dim E_5(\hat{t}\,) = r$ for all these $t$, then by Lemma~\ref{lem:half-dim}(3) there are at least $13^r + 1$ different operators $\hat{t}$. Note also that $\hat{t}^2 = \hat{z} = -I$ for every $t$ of order $4$.
+
+If the Sylow $2$-subgroups of $H$ are isomorphic to $Q_8$ or $Q_{16}$, then every element of order $4$ in $H$ is conjugate to its inverse inside a Sylow $2$-subgroup, so Lemma~\ref{lem:half-dim} applies to it on $V$.
+
+\subsection{\texorpdfstring{Type $C_4$}{Type C4}}
+By (R39), $H$ has an element of order $12$, hence commuting elements $q$ and $w$ of orders $4$ and $3$. Let $h$ and $k$ be as in Lemma~\ref{lem:obs}(2). Since $\overline{H} = \langle \bar{q} \rangle$ is abelian, $\bar{q}^k = \bar{q}$, so $k \equiv 1 \pmod 4$ and therefore $k \equiv 2 \pmod 3$. Write $h = xq^m$ with $x \in K$. Then $xwx^{-1} = hwh^{-1} = w^k$, contradicting Lemma~\ref{lem:obs}(1).
+
+\subsection{\texorpdfstring{Type $2.S_4$}{Type 2.S4}}
+Let $\overline{Q} = O_2(\overline{H}) \cong Q_8$ and let $\overline{L} \cong \SL_2(3)$ be the subgroup of index $2$ of $\overline{H}$, with preimage $L$ in $H$. We use the following facts, which are read off from $\overline{H}/\langle \bar{z} \rangle \cong S_4$. The elements of $\overline{H}$ of order $8$ are the preimages of the $4$-cycles. The $18$ elements of order $4$ are the $6$ preimages of the double transpositions, which lie in $\overline{Q}$, and the $12$ preimages of the transpositions, which lie outside $\overline{L}$. The normalizer of a subgroup of order $8$ generated by a preimage of a $4$-cycle is a Sylow $2$-subgroup, isomorphic to $Q_{16}$. Consequently $H$ has no element of order $16$. Moreover $B_H(a) = \{\pm 1\}$ for every $a \in H$ of order $8$: we have $B_H(a) \subseteq B_{\overline{H}}(\bar{a}) = \{\pm 1\}$ because $\ord(\bar{a}) = 8$, and $a$ is conjugate to $a^{-1}$ in a Sylow $2$-subgroup of $H$. By Lemma~\ref{lem:obs}(3),
+\begin{equation}\label{eq:fpf8}
+  C_K(a) = 1 \qquad \text{for every } a \in H \text{ of order } 8.
+\end{equation}
+
+\emph{Step 1: a subgroup $Q \cong Q_8$ of $H$ that maps onto $\overline{Q}$ centralizes $K$.} Put $W = K/\Phi(K)$ and $H_1 = H/\Phi(K)$. The group $H$ acts on $W$ through $\overline{H}/\langle \bar{z} \rangle \cong S_4$, because $K$ acts trivially and $z$ is central. Let $\overline{V}_4$ be the normal four-group of $S_4$, and decompose $W = W_0 \oplus W_1 \oplus W_2 \oplus W_3$, where $W_0 = C_W(\overline{V}_4)$ and $W_1, W_2, W_3$ are the eigenspaces for the three nontrivial characters of $\overline{V}_4$. These characters are permuted transitively by $S_4$. Suppose that $W_1 \neq 0$; then $W_2, W_3 \neq 0$ too.
+
+Let $i \in \overline{V}_4$ be the involution acting trivially on $W_1$. Choose an element $a \in H$ of order $8$ whose square maps to $i$, and an element $t \in H$ of order $4$ that maps to a transposition commuting with $i$. By~\eqref{eq:fpf8} and Lemma~\ref{lem:elem-tools}(4), $C_W(a) = 0$. Since $a^2$ acts trivially on $W_1$, $a$ acts on $W_1$ as $-1$. The images of $t$ and $a$ in $S_4$ differ by an element of $\overline{V}_4 \setminus \langle i \rangle$, and this element acts on $W_1$ as $-1$. Hence $t$ acts trivially on $W_1$. Moreover, $t$ interchanges $W_2$ and $W_3$.
+
+Pick $w_1 \in W_1 \setminus \{0\}$ and $w_2 \in W_2 \setminus \{0\}$, and put $w = w_1 + w_2 + tw_2 \in C_W(t)$. We apply Lemma~\ref{lem:obs}(2) in $H_1$ to the image $t_1$ of $t$ and to $w$, and obtain $h \in H_1$ and $k \not\equiv 1 \pmod{12}$ with $ht_1h^{-1} = t_1^k$ and $hwh^{-1} = w^k$. The image of $h$ in $S_4$ centralizes a transposition that commutes with $i$, so it lies in the four-group generated by $i$ and the image of $t$. In additive notation, $h$ maps $w$ to $w$ or to $iw = w_1 - w_2 - tw_2$. The latter is neither $w$ nor $-w$, whereas $w^k$ corresponds to $\pm w$. Therefore $h$ fixes $w$, which gives $k \equiv 1 \pmod 3$, and $h$ lies in $W\langle t_1 \rangle$, so $t_1^k \equiv t_1 \pmod W$ and $k \equiv 1 \pmod 4$. This is a contradiction. Hence $W = W_0$, so $Q$ acts trivially on $K/\Phi(K)$, and $[Q, K] = 1$ by Lemma~\ref{lem:elem-tools}(5).
+
+\emph{Step 2: $K$ is abelian, $L$ centralizes $K$, and every element of $H \setminus L$ inverts $K$.} We may assume $K \neq 1$. Let $a \in H$ have order $8$. Then $a^2$ is contained in a subgroup $Q$ as in Step~1, so it centralizes $K$, and by~\eqref{eq:fpf8} $a$ acts on $K$ as a fixed-point-free involution. By Lemma~\ref{lem:elem-tools}(2), $K$ is abelian and $a$ inverts it. Now $KQ \le C_H(K)$ and $H/KQ \cong S_3$, so the image of $H$ in $\Aut(K)$ is a quotient of $S_3$ with a central element of order $2$, namely the image of $a$. This quotient has order $2$, and Step~2 follows.
+
+\emph{Step 3: $y \notin K$ is impossible.} Let $y \in H$ have order $3$ with $W_y \neq 0$, and suppose that $y \notin K$. Fix $v \in W_y \setminus \{0\}$, and let $t$ and $u$ be the elements provided by (R39). The normalizer of $\langle \bar{y} \rangle$ in $\overline{H}$ has order $12$; it is the preimage of a subgroup $S_3$ of $S_4$. Hence its elements of order $4$ lie outside $\overline{L}$ and invert $\bar{y}$, and the centralizer of $\bar{y}$ is $\langle \bar{y} \rangle \times \langle \bar{z} \rangle$. It follows that $t \notin L$, that $tyt^{-1} = y^{-1}$, and that $u \in K\langle y \rangle$. By Step~2, $K\langle y \rangle$ is abelian and is inverted by $t$. Thus $tut^{-1} = u^{-1}$, and
+\[
+  9v = u^{-1}v = tut^{-1}v = tu(8v) = t(24v) = 24 \cdot 5\, v = 3v,
+\]
+a contradiction.
+
+\emph{Step 4: $y \in K$ is impossible.} Let $y \in K$ have order $3$ with $W_y \neq 0$. By Step~2, $\langle y \rangle$ is normal in $H$, so $N_y = H$ and $W_y$ is $H$-invariant. By Lemma~\ref{lem:half-dim}(1), applied to $W_y$, $\dim W_y = 2r$ and $\dim E_5(\hat{t}\,) = r$ for all $t \in H$ of order $4$. Let $a \in H$ have order $8$, let $i = a^2$, and let $Q$ be as in Step~1 with $i \in Q$. On the $r$-dimensional space $E = E_5(\hat{\imath})$ the element $a$ satisfies $a^2 = 5$, and $X^2 - 5$ is irreducible over $\mathbb{F}_{13}$. Hence $r$ is even, so $r \ge 2$.
+
+Choose $j \in Q$ with $jij^{-1} = i^{-1}$. It interchanges $E$ and $E_8(\hat{\imath})$ and commutes with $K$, so the image $\widehat{K}$ of $K$ in $\GL(W_y)$ acts faithfully on $E$. By Theorem~\ref{thm:gl-3bound}, $|\widehat{K}| \le 3^r$. The elements of order $4$ of $H$ that map to $\overline{Q}$ lie in $KQ = K \times Q$, hence in $Q$, and there are $6$ of them. The other elements of order $4$ lie in $12$ cosets of $K$. Thus the number of operators $\hat{t}$ in~\eqref{eq:cover} is at most
+\[
+  6 + 12 \cdot 3^r < 13^r + 1 \qquad (r \ge 2),
+\]
+where the case $r = 2$ reads $114 < 170$. This contradicts the remark after~\eqref{eq:cover}.
+
+\subsection{\texorpdfstring{Types $Q_8$, $Q_{16}$, $\SL_2(3)$: the local structure}{Types Q8, Q16, SL2(3): the local structure}}
+From now on $\overline{H} \in \{Q_8, Q_{16}, \SL_2(3)\}$. The group $H$ has no element of order $16$, and if $\overline{H} \cong Q_{16}$, then $B_H(a) = \{\pm 1\}$ for every $a \in H$ of order $8$, because this holds in $\overline{H}$. Recall that a subgroup of order $4$ in $\SL_2(3)$ has normalizer $O_2(\SL_2(3)) \cong Q_8$, that a subgroup of order $3$ has cyclic normalizer of order $6$, and that $\SL_2(3)$ has no subgroup of index $2$.
+
+\begin{proposition}\label{prop:local}
+Let $y \in H$ have order $3$ with $W_y = C_V(y) \neq 0$, and put $P = C_K(y)$. Then $y \in K$ and $\dim W_y = 2$, and with respect to a suitable basis of $W_y$ the image $\widehat{P}$ of $P$ in $\GL(W_y)$ is the group
+\[
+  \{\mathrm{diag}(\alpha, \beta) : \alpha^3 = \beta^3 = 1\} \cong C_3 \times C_3 .
+\]
+\end{proposition}
+
+\begin{proof}
+\emph{(a) $y \in K$.} This is clear unless $\overline{H} \cong \SL_2(3)$. In that case, if $y \notin K$, then $\bar{y}$ has order $3$ and its normalizer in $\overline{H}$ is cyclic of order $6$. But (R39) provides an element of order $4$ in $N_y$, a contradiction. Note that $N_y \cap K = P$ by Lemma~\ref{lem:obs}(1).
+
+\emph{(b) $\overline{N}_y$ has no element of order $8$, and at most $6$ elements of order $4$.} Only the case $\overline{H} \cong Q_{16}$ requires proof. Suppose that $\overline{N}_y$ has an element of order $8$. Then $N_y$ contains an element $a$ of order $8$. Since $H/K$ is a $2$-group, the $3$-elements $u$ in (R39) lie in $C_K(y) = P$. By Corollary~\ref{cor:scalar}, some element of $P$ acts on $W_y$ as the scalar $3$. Let $P_0$ be the kernel of $P$ on $W_y$. The coset of $P_0$ consisting of the elements that act as $3I$ is invariant under conjugation by $a$, so by Lemma~\ref{lem:elem-tools}(4) it contains an element $c' \in C_P(a)$. A power of $c'$ has order $3$ and commutes with $a$, contradicting Lemma~\ref{lem:obs}(3). Hence $\overline{N}_y$ is a proper subgroup of $Q_{16}$ without elements of order $8$, and it has at most $6$ elements of order $4$.
+
+\emph{(c) $\dim W_y = 2r$ is even, and $\dim E_5(\hat{q}) = r$ for every $q \in N_y$ of order $4$.} If $q$ inverts $y$, this is Lemma~\ref{lem:half-dim}(2), since $q$ is conjugate to $q^{-1}$ in $H$. Otherwise $q$ centralizes $y$. Let $h$ and $k$ be as in Lemma~\ref{lem:obs}(2) for $q$ and $w = y$; then $h \in N_y$. If $k \equiv 3 \pmod 4$, then $h$ inverts $q$, and the claim follows from Lemma~\ref{lem:half-dim}(1) on $W_y$. If $k \equiv 1 \pmod 4$, then $k \equiv 2 \pmod 3$, so $h$ centralizes $q$ and inverts $y$. Replacing $h$ by an odd power, we may assume that $h$ is a $2$-element. Then $\langle q, h \rangle$ is an abelian $2$-group with a unique involution, hence cyclic, and $h \notin \langle q \rangle$ because $q$ centralizes $y$. So $q \in \langle h \rangle$ and $8 \mid \ord(h)$, contradicting (b).
+
+\emph{(d) $r = 1$.} Let $t, t' \in N_y$ have order $4$ and lie in the same coset of $P$, say $t' = tx$ with $x \in P$. From $\hat{t}'^2 = \hat{t}^2 = -I$ we get $\hat{t}\hat{x}\hat{t}^{-1} = \hat{x}^{-1}$. Hence
+\begin{equation}\label{eq:coset}
+  \text{the elements of order } 4 \text{ in } tP \text{ induce at most } |\Inv_{\widehat{P}}(\sigma_t)| \text{ operators on } W_y,
+\end{equation}
+where $\sigma_t$ is conjugation by $\hat{t}$ on $\widehat{P}$. By Theorem~\ref{thm:inv-bound} and (b), the number of operators in~\eqref{eq:cover} is at most $6 \cdot 3^{2r-1} = 2 \cdot 9^r$. If $r \ge 2$, this is less than $13^r + 1$ (for $r = 2$: $162 < 170$), a contradiction.
+
+\emph{(e) $\overline{N}_y$ is a $2$-group.} Otherwise $\overline{H} \cong \SL_2(3)$ and $\overline{N}_y$ contains elements of order $3$ and $4$, so $\overline{N}_y = \overline{H}$. Let $N_0$ be the kernel of $N_y$ on $W_y$. Its image in $\overline{H}$ is a normal subgroup that does not contain $\bar{z}$, since otherwise $zx \in N_0$ for some $x \in P$, and then $\hat{x} = -I$ would have even order. The only normal subgroup of $\SL_2(3)$ with this property is trivial, so $N_0 \le P$, and $\widehat{N}_y$ has order $24\,|\widehat{P}|$. A $3$-subgroup of $\GL_2(\mathbb{F}_{13})$ has order at most $9$ by Theorem~\ref{thm:gl-3bound}, so $|\widehat{P}| \le 3$, and $\widehat{P}$ and $\Aut(\widehat{P})$ are abelian. Hence $[N_y, N_y]P$ centralizes $\widehat{P}$. This group contains every $t \in N_y$ of order $4$, because $[\overline{H}, \overline{H}] = O_2(\overline{H})$. By~\eqref{eq:coset}, each coset contributes only one operator, so there are at most $6 < 14$ of them, a contradiction.
+
+\emph{(f) The group $\widehat{P}$.} By (e), all $3$-elements of $C_H(y)$ lie in $P$. By (R39) and Corollary~\ref{cor:scalar}, $3I \in \widehat{P}$. By~\eqref{eq:cover} there are at least $14$ operators $\hat{t}$, and by~\eqref{eq:coset} and Lemma~\ref{lem:elem-tools}(3) each of the at most $6$ cosets contributes at most $|\widehat{P}|/|\Fix_{\widehat{P}}(\sigma_t)| \le |\widehat{P}|/3 \le 3$ of them. Therefore $|\widehat{P}| = 9$. Since $9 \nmid 13^2 - 1$, $\widehat{P}$ has no element of order $9$, so it is elementary abelian. In a suitable basis it consists of all diagonal matrices whose entries are cube roots of unity.
+\end{proof}
+
+\begin{remark}\label{rem:M72}
+Semi-rationality was used in~(c), and Proposition~\ref{prop:local} does not follow from (R39) alone. Let $M_{72} \le \GL_2(\mathbb{F}_{13})$ be the group of order $72$ generated by the diagonal matrices of order $3$, by $\mathrm{diag}(5, 8)$, and by $\left(\begin{smallmatrix} 0 & 1 \\ -1 & 0 \end{smallmatrix}\right)$. Its only involution is $-I$, and it satisfies (R39) on $V = \mathbb{F}_{13}^2$, but $\dim C_V(y) = 1$ for $y = \mathrm{diag}(3, 1)$. By Remark~\ref{rem:examples}(1), $M_{72}$ is not semi-rational.
+\end{remark}
+
+\subsection{\texorpdfstring{Types $Q_8$, $Q_{16}$, $\SL_2(3)$: conclusion}{Types Q8, Q16, SL2(3): conclusion}}
+
+\begin{lemma}\label{lem:notelab}
+If $y \in H$ has order $3$ and $C_V(y) \neq 0$, then $C_K(y)$ is not elementary abelian.
+\end{lemma}
+
+\begin{proof}
+Suppose that $P = C_K(y)$ is elementary abelian. By Proposition~\ref{prop:local}, $y \in P$, and some $p \in P$ acts on $W_y$ as $\mathrm{diag}(3, 1)$ in a suitable basis. Put $A = \langle y, p \rangle$. Then $A \cong C_3 \times C_3$, and $V_0 := C_V(A) = C_{W_y}(p)$ has dimension $1$. Let $A_1, \dots, A_4$ be the subgroups of order $3$ of $A$. Each $C_V(A_n)$ contains $V_0$, so it is not zero, and it has dimension $2$ by Proposition~\ref{prop:local}.
+
+Since $3$ divides $13 - 1$, $V$ is the direct sum of the eigenspaces $V_\lambda$ for the characters $\lambda \colon A \to \mathbb{F}_{13}^\times$. The kernel of every nontrivial $\lambda$ is exactly one of $A_1, \dots, A_4$, and $C_V(A_n)$ is the sum of $V_0$ and of the spaces $V_\lambda$ with $\ker \lambda = A_n$. Hence
+\[
+  \dim V = \dim V_0 + \sum_{n=1}^{4} \bigl(\dim C_V(A_n) - \dim V_0\bigr) = 1 + 4 \cdot (2 - 1) = 5 .
+\]
+But $\dim V$ is even by Lemma~\ref{lem:half-dim}(1), a contradiction.
+\end{proof}
+
+\begin{proof}[End of the proof of Theorem~\ref{thm:master-elim}]
+By hypothesis and Proposition~\ref{prop:local}, there is an element $y \in K$ of order $3$ with $C_V(y) \neq 0$, and $C_K(y)$ has a quotient isomorphic to $C_3 \times C_3$. So $K$ is not cyclic. By Lemma~\ref{lem:noncyclic} with $\sigma = 1$, the $3$-group $K$ has a noncyclic elementary abelian normal subgroup, and this subgroup contains a normal subgroup $A \cong C_3 \times C_3$ of $K$. Put $P = C_K(A)$. This is a normal subgroup of $K$ that contains $A$.
+
+\emph{$P$ is elementary abelian.} Every one-dimensional $A$-submodule of $V$ is centralized by a nontrivial element of $A$, so $V$ is the sum of the spaces $C_V(y')$ with $y' \in A \setminus \{1\}$. If $C_V(y') \neq 0$, then the image of $C_K(y')$ in $\GL(C_V(y'))$ is elementary abelian by Proposition~\ref{prop:local}, so the Frattini subgroup $\Phi(C_K(y'))$ acts trivially on $C_V(y')$. As $P \le C_K(y')$, we have $\Phi(P) \le \Phi(C_K(y'))$. Hence $\Phi(P)$ acts trivially on $V$, and $\Phi(P) = 1$ because the action is faithful.
+
+\emph{$P = C_K(y')$ for some $y' \in A$ of order $3$ with $C_V(y') \neq 0$.} If $A \le Z(K)$, then $P = K$, and every $y' \in A \setminus \{1\}$ with $C_V(y') \neq 0$ has this property. If $A \not\le Z(K)$, then $A \cap Z(K)$ is a group $\langle z_3 \rangle$ of order $3$, because $A$ is a nontrivial normal subgroup of the $3$-group $K$. For $y' \in A \setminus \langle z_3 \rangle$ we have $A = \langle y', z_3 \rangle$ and therefore $C_K(y') = P$. If $C_V(y')$ were zero for all these $y'$, then $V = C_V(z_3)$, which contradicts the faithfulness of the action.
+
+The two statements contradict Lemma~\ref{lem:notelab}. This completes the proof of Theorem~\ref{thm:master-elim}.
+\end{proof}
+
+\section{Proof of the Main Theorem}\label{sec:main-proof}
+
+Suppose that Theorem~\ref{thm:main} is false, and let $G$ be a solvable semi-rational group of minimal order with $\GK(G) = (2 - 3 - 13)$. Fix $z_{39} \in G$ of order $39$ and put $x_{13} = z_{39}^3$. The group $G$ has no element of order $26$. We shall use the following remark several times.
+
+\begin{equation}\label{eq:quot}
+\begin{minipage}{0.86\textwidth}
+Let $N$ be a normal $p$-subgroup of $G$ with $p \in \{2, 3\}$, $N \neq 1$. Then $G/N$ has no element of order $26$ and no element of order $39$, and $\pi(G/N) = \{2, 3, 13\}$.
+\end{minipage}
+\end{equation}
+Indeed, an element of $G/N$ of order $26$ lifts to an element of $G$ of order divisible by $26$, which is impossible. The image of $x_{13}$ has order $13$, so $G/N$ has an element of order $6$ by Lemma~\ref{lem:basic}(2). If $G/N$ had an element of order $39$, then $\GK(G/N) = (2 - 3 - 13)$, contradicting the minimality of $|G|$.
+
+\subsection*{\texorpdfstring{Step 1: $O_2(G) = 1$}{Step 1: O2(G) = 1}}
+If $N = O_2(G) \neq 1$, then the image of $z_{39}$ in $G/N$ has order $39$, contradicting~\eqref{eq:quot}.
+
+\subsection*{\texorpdfstring{Step 2: $O_3(G) = 1$}{Step 2: O3(G) = 1}}
+Suppose that $O_3(G) \neq 1$, and let $U \le O_3(G)$ be a minimal normal subgroup of $G$. It is an elementary abelian $3$-group. Put $\overline{G} = G/U$. By~\eqref{eq:quot}, $13$ is an isolated vertex of $\GK(\overline{G})$. By Theorem~\ref{thm:rigidity}(5) there is $g \in G$ with $gx_{13}g^{-1} = x_{13}^2$. Since the image $\bar{x}_{13}$ has order $13$, the order of $\bar{g}$ is divisible by $12$, and the same holds for its image in every quotient of $\overline{G}$ in which the image of $x_{13}$ has order $13$.
+
+\medskip
+\noindent\textbf{Case A1: $O_{13}(\overline{G}) = 1$.}
+Let $\overline{N} = O_{13'}(\overline{G})$, which is not trivial because $\overline{G}$ is solvable. Put $G_2 = \overline{G}/\overline{N}$ and $P_2 = O_{13}(G_2)$. Since $O_{13'}(G_2) = 1$ and $13$ divides $|G_2|$, Lemma~\ref{lem:elem-tools}(1) shows that $P_2 \neq 1$ and $C_{G_2}(P_2) \le P_2$. Let $S$ be a Sylow $13$-subgroup of the preimage of $P_2$ in $\overline{G}$, so that $S \cong P_2$, and let $\overline{M} \le \overline{N}$ be a minimal normal subgroup of $\overline{G}$. It is an elementary abelian $q$-group with $q \in \{2, 3\}$. As $13$ is isolated, no nontrivial element of $S$ has a nontrivial fixed point on $\overline{M}$, so the group $S$ of odd order is cyclic. Hence $A := G_2/P_2$ embeds in $\Aut(P_2)$ and is abelian. The image of $g$ in $G_2$ has order divisible by $12$, and so has its image in $A$, because $P_2$ is a $13$-group. Thus the abelian semi-rational group $A$ has an element $a$ of order $12$. But $|B_A(a)| = 1 < \varphi(12)/2$, contradicting Lemma~\ref{lem:basic}(1).
+
+\medskip
+\noindent\textbf{Case A2: $O_{13}(\overline{G}) \neq 1$.}
+Put $\overline{K} = O_{13}(\overline{G})$. For a prime $q \neq 13$, the subgroup $O_q(\overline{G})$ commutes with $\overline{K}$, so it is trivial because $13$ is isolated. By Lemma~\ref{lem:elem-tools}(1), $C_{\overline{G}}(\overline{K}) \le \overline{K}$. An involution of $\overline{G}$ acts without nontrivial fixed points on $\overline{K}$, so by Lemma~\ref{lem:elem-tools}(2), $\overline{K}$ is abelian and is inverted by every involution of $\overline{G}$. The product of two involutions centralizes $\overline{K}$ and therefore lies in $\overline{K}$. It follows that $H_0 := \overline{G}/\overline{K}$ has a unique involution. Moreover, all involutions of $\overline{G}$ lie in one coset of $\overline{K}$ and are conjugate under $\overline{K}$, so $\overline{G} = \overline{K}\,C_{\overline{G}}(\bar{s})$ for an involution $\bar{s}$. As $\overline{G}$ has no element of order $26$, $13 \nmid |C_{\overline{G}}(\bar{s})|$. Hence $H_0$ is a $\{2,3\}$-group.
+
+Let $L$ be the preimage of $\overline{K}$ in $G$ and let $K \in \Syl_{13}(L)$. Then $L = U \rtimes K$, $K \cong \overline{K}$ is abelian, and $G/L \cong H_0$. By the Frattini argument, $G = L\,N_G(K)$, so $N_G(K)$ contains a $2$-element $z_0$ that maps to the unique involution of $H_0$. Since $|L|$ is odd, $z_0^2 = 1$. The image of $z_0$ in $\overline{G}$ is an involution and inverts $\overline{K}$, so $z_0$ inverts $K$. Put $\Omega_K = \{k \in K : k^{13} = 1\}$.
+
+\smallskip
+\emph{Case A2.1: $[\Omega_K, U] = 1$.} Then $\Omega_K$ consists of all elements of order dividing $13$ in $C_L(U) = U \times C_K(U)$, so it is normal in $G$. Since $U$ and $K$ centralize $\Omega_K$, the group $H_0 \cong G/L$ acts on $\Omega_K$. Because $13$ is isolated in $\GK(\overline{G})$, no nontrivial element of $H_0$ fixes a nontrivial element of $\Omega_K$. Hence $H_0$ acts faithfully on $\Omega_K$, and its Sylow $3$-subgroups are cyclic. It has an element of order $12$, namely a power of the image of $g$. By Proposition~\ref{prop:frob-comp}, $H_0$ has a unique subgroup $\langle c \rangle$ of order $3$.
+
+Write $\Omega_K$ additively. Let $v \in \Omega_K \setminus \{0\}$. Since $v$ is semi-rational in $G$ and $3 = 4^2$ in $\mathbb{F}_{13}$, Lemma~\ref{lem:basic}(1) gives $h \in H_0$ with $hv = 3v$. Then $h \neq 1$ and $h^3$ fixes $v$, so $h^3 = 1$ and $\langle h \rangle = \langle c \rangle$. Thus every nonzero vector of $\Omega_K$ is an eigenvector of $c$, so $c$ acts as a scalar and $c \in Z(H_0)$. By Propositions~\ref{prop:frob-comp} and~\ref{prop:2group}(3), $H_0 = \langle c \rangle \times S_2$ with $S_2 \in \{C_4, Q_8, Q_{16}\}$; the group $C_2$ is excluded because $H_0$ has an element of order $12$. If $S_2 \cong C_4$, then $H_0$ is cyclic of order $12$, which is not semi-rational. Let $S_2 \in \{Q_8, Q_{16}\}$. Then $H_0$ has at most $10$ elements of order $4$, they lie in $S_2$, and each of them is conjugate to its inverse. By Lemma~\ref{lem:half-dim}, $\dim \Omega_K = 2r$ is even, and there is a nonzero vector $x_0 \in \Omega_K$ that lies in no eigenspace $E_5(q)$ with $q \in H_0$ of order $4$. Choose $u_0 \in U \setminus \{1\}$. Then $x_0u_0$ has order $39$, and Theorem~\ref{thm:rigidity}(3) provides $t \in G$ of order $4$ with $tx_0t^{-1} = x_0^5$. Since $|L|$ is odd, the image of $t$ in $H_0$ has order $4$, contradicting the choice of $x_0$.
+
+\smallskip
+\emph{Case A2.2: $[\Omega_K, U] \neq 1$.} The subgroup $U\Omega_K$ is normal in $G$, because $U\Omega_K/U$ is characteristic in $\overline{K}$. Hence $C_U(\Omega_K) = C_U(U\Omega_K)$ is normal in $G$. As $U$ is a minimal normal subgroup, $C_U(\Omega_K) = 1$. Since $H_0$ is a $\{2,3\}$-group, $x_{13} \in L$, and after conjugation we may assume that $x_{13} \in K$. Put $y_3 = z_{39}^{13}$. As $13$ is isolated in $\GK(\overline{G})$ and $y_3$ commutes with $x_{13}$, we have $y_3 \in U$. Hence $U_1 := C_U(x_{13}) \neq 1$. This subgroup is normalized by the abelian group $K$ and by $z_0$, which inverts $x_{13}$. The group $K$ acts nontrivially on $U_1$ because $C_U(\Omega_K) = 1$. By Maschke's theorem, $U_1$ has an irreducible $K$-submodule $U_0$ on which $K$ acts nontrivially. The element $z_0$ acts nontrivially on $U_1$, since otherwise $k$ and $z_0kz_0^{-1} = k^{-1}$ would act on $U_1$ in the same way for every $k \in K$, and $K$ would act trivially. Theorem~\ref{thm:subcase-A2} yields a nontrivial element $w \in U_0(z_0U_0z_0^{-1}) \le U_1$ with
+\begin{equation}\label{eq:w}
+  (kz_0)\,w\,(kz_0)^{-1} \neq w \qquad \text{for all } k \in K.
+\end{equation}
+The element $x_{13}w$ has order $39$. By Theorem~\ref{thm:rigidity}(3) there is $t \in N_G(\langle x_{13}w \rangle)$ of order $4$. It normalizes $\langle w \rangle \cong C_3$, so $t^2$ centralizes $w$. Since $|L|$ is odd, the image of $t^2$ in $H_0$ is the unique involution, so $t^2 = u_1k_1z_0$ with $u_1 \in U$ and $k_1 \in K$. As $U$ is abelian, $k_1z_0$ centralizes $w$, contradicting~\eqref{eq:w}. This proves that $O_3(G) = 1$.
+
+\subsection*{Step 3: reduction to Section~\ref{sec:elim}}
+Put $K = O_{13}(G)$. Since $O_2(G) = O_3(G) = 1$, Lemma~\ref{lem:elem-tools}(1) gives $K \neq 1$ and $C_G(K) \le K$. As $G$ has no element of order $26$, the argument at the beginning of Case~A2 applies to $G$ and $K$ instead of $\overline{G}$ and $\overline{K}$. It shows that $K$ is abelian and inverted by every involution of $G$, and that $H := G/K$ is a solvable semi-rational $\{2,3\}$-group with a unique involution $z$.
+
+Let $V = \{k \in K : k^{13} = 1\}$, regarded as an $\mathbb{F}_{13}$-space, and let $\rho \colon H \to \GL(V)$ be the conjugation action. If $\rho(h) = 1$, let $K = C_K(h) \times [K, h]$ be the decomposition for the coprime action of $h$ on the abelian group $K$~\cite[Chapter~5]{Gor80}. All elements of order $13$ of $K$ lie in $C_K(h)$, so $[K, h] = 1$, and $h = 1$ because $C_G(K) = K$. Thus $\rho$ is faithful. Clearly $\rho(z) = -I_V$. Since $13 \nmid |H|$, we have $x_{13} \in V$, and the image $y \in H$ of $z_{39}^{13}$ has order $3$ and fixes $x_{13}$. So $C_V(y) \neq 0$.
+
+Finally, hypothesis (R39) holds. Let $y \in H$ have order $3$ and let $v \in C_V(y)$ be nonzero. Let $y_0 \in G$ be a preimage of $y$ of order $3$. Then $z' = y_0v$ has order $39$ and is semi-rational, and $z'^{13} = y_0$, $z'^3 = v^3$. Theorem~\ref{thm:rigidity}(3)--(5), applied to $z'$, provides elements $t, u, g$ of $N_G(\langle y_0 \rangle)$ whose images in $H$ have the properties required in (R39); note that the orders $4$ and $12$ are preserved, because the images act on $\langle v \rangle$ as $5$ and $2$. This contradicts Theorem~\ref{thm:master-elim} and completes the proof of Theorem~\ref{thm:main}. Corollary~\ref{cor:nprime} follows from Lemma~\ref{lem:basic}(3). \hfill $\square$
+
+\section{Examples}\label{sec:boundaries}
+
+\begin{proof}[Proof of Theorem~\ref{thm:boundaries}]
+(1) Let $F = C_7 \rtimes C_6$ be the Frobenius group of order $42$, so $G_{126} = F \times C_3$. Every element of $F$ has order dividing $6$ or $7$. Hence $G_{126}$ has no element of order $14$, while it has elements of orders $6$ and $21$. Let $x = (f, c) \in G_{126}$. If $f$ has order $7$, then $f$ is rational in $F$, so all generators $(f^k, c^k)$ of $\langle x \rangle$ are conjugate to $(f, c)$ or to $(f^5, c^{-1}) = x^5$. If $f$ does not have order $7$, then $\ord(x)$ divides $6$, and the generators of $\langle x \rangle$ are among $x$ and $x^{-1} = x^5$. So $G_{126}$ is uniformly semi-rational with $m = 5$.
+
+(2) Let $C_{39} = \langle a \rangle$ and $C_6 = \langle b \rangle$ with $bab^{-1} = a^{17}$. As $17^3 \equiv -1 \pmod{39}$, the action is faithful and $b^3$ inverts $a$. All involutions of $G_{234}$ are conjugate to $b^3$, whose centralizer is $\langle b \rangle$, so there is no element of order $26$. The elements $b$ and $a$ have orders $6$ and $39$. Finally $|B_{G_{234}}(a)| = 6 < 12 = \varphi(39)/2$, so $a$ is not semi-rational by Lemma~\ref{lem:basic}(1).
+\end{proof}
+
+\begin{remark}\label{rem:examples}
+The following groups illustrate why several shortcuts in Section~\ref{sec:elim} are not available. The assertions were checked by exact computation; see Section~\ref{sec:formal}. Here $3^{1+2}$ denotes the extraspecial group of order $27$ and exponent $3$.
+\begin{enumerate}
+  \item The group $M_{72} = (C_3 \times C_3) \rtimes Q_8 \le \GL_2(\mathbb{F}_{13})$ has $14$ elements of order $4$, and their $5$-eigenspaces are the $14$ lines of $\mathbb{F}_{13}^2$. It is not semi-rational: there are elements $x$ of order $12$ for which the generators of $\langle x \rangle$ lie in four conjugacy classes.
+  \item There are semi-rational groups of the form $\mathbb{F}_3^2 \rtimes Q_{16}$ (order $144$), $3^{1+2} \rtimes Q_8$ (order $216$), and $\mathbb{F}_3^3 \rtimes \SL_2(3)$ (order $648$) with a unique involution. So the types $Q_{16}$ and $\SL_2(3)$ do occur in Theorem~\ref{thm:5types}, and $O_3(H)$ need not be abelian.
+  \item There is a group $3^{1+2} \rtimes Q_{16}$ of order $432$ in which an element of order $8$ centralizes the center of $3^{1+2}$. It has elements $x$ of order $24$ for which the generators of $\langle x \rangle$ lie in four conjugacy classes; compare Lemma~\ref{lem:obs}(3).
+  \item Let $2.S_4$ act on $\mathbb{F}_3^3$ through the standard representation of $S_4$ or through its product with the sign character. The corresponding semidirect products of order $1296$ are not semi-rational. They fail at elements of order $12$ and $24$, respectively; compare Step~1 for the type $2.S_4$.
+\end{enumerate}
+\end{remark}
+
+\section{Formal Verification}\label{sec:formal}
+
+Theorems~\ref{thm:main}, \ref{thm:rigidity}, and~\ref{thm:boundaries} and Corollary~\ref{cor:nprime} have been formalized in Lean~4.35.0 with Mathlib (commit \texttt{56a005855ea17e0b0958f73ec801ae140b0a1679}). The consequence stated in the second sentence of Theorem~\ref{thm:main}(1) also uses the classification in~\cite{CDPdRV26}, which is not formalized. The development consists of the seven modules listed in Table~\ref{tab:modules}. The printed proofs follow the same strategy as the formal ones but are written to be read independently, and they differ from them in several places. For example, the formal version of Theorem~\ref{thm:regular} gives at least $4|K|$ regular vectors, and instead of Lemma~\ref{lem:notelab} the formal proof of Theorem~\ref{thm:master-elim} uses a longer case distinction according to the action of $\{x \in Z(K) : x^3 = 1\}$ on $V$. The formal version of Theorem~\ref{thm:rigidity}(1) states only $|B_G(z)| = 12$; the isomorphism then follows from part~(5), because $2$ generates $(\mathbb{Z}/13\mathbb{Z})^\times$. The final formal statements for Theorem~\ref{thm:boundaries} are existence statements; the groups are constructed in the module \texttt{Boundaries}.
+
+\begin{table}[ht]
+\centering
+\caption{Modules of the Lean development \texttt{GK2313Solvable}.}
+\label{tab:modules}
+\small
+\begin{tabular}{@{}>{\ttfamily}l p{10.2cm}@{}}
+\toprule
+\normalfont\textbf{Module} & \textbf{Content} \\
+\midrule
+Defs & Definitions, passage to quotients, Lemma~\ref{lem:basic}, Theorem~\ref{thm:rigidity}. \\
+Boundaries & The groups $G_{126}$ and $G_{234}$ of Theorem~\ref{thm:boundaries}. \\
+ElementaryGroups & $O_p$ and $O_{p'}$, self-centralization, fixed-point-free involutions, coprime action (Lemma~\ref{lem:elem-tools}). \\
+PGroupStructure & $2$-groups with a unique involution, noncyclic normal subgroups of $3$-groups, Theorem~\ref{thm:5types}, Proposition~\ref{prop:frob-comp}. \\
+LinearBounds & Section~\ref{sec:linear}. \\
+Elimination & Section~\ref{sec:elim}, Theorem~\ref{thm:master-elim}. \\
+Main & Section~\ref{sec:main-proof} and the final statements. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The final statements are \texttt{order39\_\allowbreak rigidity\_\allowbreak of\_\allowbreak no\_\allowbreak edge\_2\_13} (Theorem~\ref{thm:rigidity}), \texttt{not\_\allowbreak exists\_\allowbreak solvable\_\allowbreak semiRational\_\allowbreak gk\_2\_3\_13} and \texttt{not\_\allowbreak exists\_\allowbreak solvable\_\allowbreak usr\_\allowbreak gk\_2\_3\_13} (Theorem~\ref{thm:main}), \texttt{not\_\allowbreak exists\_\allowbreak solvable\_\allowbreak semiRational\_\allowbreak nprime\_\allowbreak xStar} and \texttt{not\_\allowbreak exists\_\allowbreak solvable\_\allowbreak usr\_\allowbreak nprime\_\allowbreak xStar} (Corollary~\ref{cor:nprime}), and \texttt{exists\_\allowbreak solvable\_\allowbreak usr\_\allowbreak gk\_2\_3\_7} and \texttt{exists\_\allowbreak solvable\_\allowbreak not\_\allowbreak semiRational\_\allowbreak gk\_2\_3\_13} (Theorem~\ref{thm:boundaries}). The development contains no \texttt{sorry} and no \texttt{native\_decide}, and these theorems depend only on the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. They were rechecked with \texttt{leanchecker} and, after export, with the external checkers \texttt{nanoda\_bin}, \texttt{con-ron}, and \texttt{con-leche}. The assertions of Remarks~\ref{rem:M72} and~\ref{rem:examples} and the numerical inequalities used in Sections~\ref{sec:linear} and~\ref{sec:elim} are checked, the inequalities for small values of the parameters, in exact integer arithmetic by the script \texttt{verify\_\allowbreak gk\_2\_3\_13\_\allowbreak solvable.py}. The Lean sources, the build files, the script, and a verification record are supplied as ancillary files with the manuscript.
+
+\section*{Declaration of AI Assistance}
+
+Large language model systems (Anthropic Claude and Google Gemini) were used for literature comparison, proof discovery and simplification, drafting of the manuscript, and writing of the Lean formalization and the Python script. The author takes full responsibility for the content.
+
+\begin{thebibliography}{CDPdRV26}
+
+\bibitem[BKMdR23]{BKMdR23}
+A.~B\"achle, A.~Kiefer, S.~Maheshwary, and \'A.~del R\'io,
+\emph{Gruenberg--Kegel graphs: cut groups, rational groups and the prime graph question},
+Forum Math.\ \textbf{35} (2023), no.~2, 409--429.
+
+\bibitem[CD10]{CD10}
+D.~Chillag and S.~Dolfi,
+\emph{Semi-rational solvable groups},
+J.~Group Theory \textbf{13} (2010), no.~4, 535--548.
+
+\bibitem[CDPdRV26]{CDPdRV26}
+I.~Crispi, S.~C.~Deb\'on, E.~Pacifici, \'A.~del R\'io, and M.~Vergani,
+\emph{The Gruenberg--Kegel graph of finite solvable groups that are character-quadratic or semi-rational},
+arXiv preprint \texttt{arXiv:2606.29037v3} (2026).
+
+\bibitem[CM26]{CM26}
+S.~Chahal and S.~Maheshwary,
+\emph{Cut groups: the progress and the problems},
+S\~ao Paulo J.~Math.\ Sci.\ \textbf{20} (2026), no.~2, Paper No.~27; \texttt{arXiv:2505.09281v1}.
+
+\bibitem[DGLdR25]{DGLdR25}
+S.~C.~Deb\'on, D.~Garc\'ia-Lucas, and \'A.~del R\'io,
+\emph{Corrigendum to ``The Gruenberg--Kegel graph of finite solvable rational groups'' [J.~Algebra 642 (2024) 470--479]},
+J.~Algebra \textbf{677} (2025), 618--629.
+
+\bibitem[DGLdR26]{DGLdR26}
+S.~C.~Deb\'on, D.~Garc\'ia-Lucas, and \'A.~del R\'io,
+\emph{Gruenberg--Kegel graphs with four edges of finite solvable cut groups},
+arXiv preprint \texttt{arXiv:2604.01817} (2026).
+
+\bibitem[dRV26]{dRV26}
+\'A.~del R\'io and M.~Vergani,
+\emph{Uniformly semi-rational groups},
+J.~Algebra \textbf{687} (2026), 743--762.
+
+\bibitem[Gor80]{Gor80}
+D.~Gorenstein,
+\emph{Finite Groups}, 2nd ed.,
+Chelsea Publishing Co., New York, 1980.
+
+\bibitem[Har81]{Har81}
+B.~B.~Hargraves,
+\emph{The existence of regular orbits for nilpotent groups},
+J.~Algebra \textbf{72} (1981), no.~1, 54--100.
+
+\bibitem[JM26]{JM26}
+A.~Jindal and S.~Maheshwary,
+\emph{Prime and N-Prime graphs of solvable uniformly semi-rational groups},
+arXiv preprint \texttt{arXiv:2607.18880v1} (2026).
+
+\bibitem[Luc99]{Luc99}
+M.~S.~Lucido,
+\emph{Prime graph components of finite almost simple groups},
+Rend.\ Sem.\ Mat.\ Univ.\ Padova \textbf{102} (1999), 1--22.
+
+\bibitem[PdRV26]{PdRV26}
+E.~Pacifici, \'A.~del R\'io, and M.~Vergani,
+\emph{The N-prime graph and the Subgroup Isomorphism Problem},
+J.~Lond.\ Math.\ Soc.\ (2) \textbf{113} (2026), no.~6, Paper No.~e70584.
+
+\bibitem[PV26]{PV26}
+E.~Pacifici and M.~Vergani,
+\emph{On quadratic rational Frobenius groups},
+Comm.\ Algebra \textbf{54} (2026), no.~3, 1061--1081.
+
+\bibitem[Ten12]{Ten12}
+J.~F.~Tent,
+\emph{Quadratic rational solvable groups},
+J.~Algebra \textbf{363} (2012), 73--82.
+
+\bibitem[Wil81]{Wil81}
+J.~S.~Williams,
+\emph{Prime graph components of finite groups},
+J.~Algebra \textbf{69} (1981), no.~2, 487--513.
+
+\end{thebibliography}
+
+\end{document}

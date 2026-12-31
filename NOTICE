@@ -1,0 +1,12 @@
+Two papers on prime graphs of semi-rational groups with Lean 4 proofs
+Copyright 2026 Jae-Hwa Hong
+
+The manuscripts (the PDF files in papers/ and the *.tex files) are licensed
+under the Creative Commons Attribution 4.0 International License (CC BY 4.0);
+see LICENSE-CC-BY-4.0.txt.
+
+All other files (Lean sources, build files, programs, and verification
+records) are licensed under the Apache License, Version 2.0; see LICENSE.
+
+The Lean sources build on Mathlib, which is licensed separately under the
+Apache License, Version 2.0, and is not included in this repository.

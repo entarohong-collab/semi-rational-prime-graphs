@@ -1,0 +1,13 @@
+name = "Meta713"
+version = "1.0.0"
+defaultTargets = ["Meta713"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+
+[[lean_lib]]
+name = "Meta713"
+roots = ["Meta713Defs", "Meta713Boundaries", "Meta713Reduction", "Meta713Monomial", "Meta713Main"]
+leanOptions = { warningAsError = true }

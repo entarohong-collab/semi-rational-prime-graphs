@@ -1,0 +1,349 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array,booktabs}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Non-Coexistence of the Primes 7 and 13 in Finite Metanilpotent Semi-Rational Groups, and the Prime Graphs of Metanilpotent USR Groups},
+  pdfauthor={Jae-Hwa Hong}
+}
+
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\Hol}{Hol}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\expG}{exp}
+\newcommand{\GK}{\Gamma_{\mathrm{GK}}}
+
+\title[The primes $7$ and $13$ in metanilpotent semi-rational groups]{Non-Coexistence of the Primes $7$ and $13$ in Finite Metanilpotent Semi-Rational Groups, and the Prime Graphs of Metanilpotent USR Groups}
+
+\author{Jae-Hwa Hong}
+\address{Independent Researcher, Republic of Korea}
+\email{entarohong@gmail.com}
+
+\subjclass[2020]{Primary 20D60, 20E45; Secondary 05C25, 20C20, 68V20}
+\keywords{Semi-rational group, uniformly semi-rational group, metanilpotent group, Gruenberg--Kegel graph, prime graph, N-prime graph, monomial representation, formal verification, Lean 4}
+
+\begin{document}
+
+\begin{abstract}
+A finite group is semi-rational if the generators of every cyclic subgroup lie in at most two conjugacy classes, and uniformly semi-rational (USR) if the second class can be described by a common exponent for all elements. Jindal and Maheshwary determined the Gruenberg--Kegel graphs and the N-prime graphs of metanilpotent USR groups up to three undecided graphs of each kind, on the vertex sets $\{2,3,13\}$, $\{2,3,7,13\}$, and $\{2,3,5,7,13\}$. We prove that the order of a finite metanilpotent semi-rational group is not divisible by both $7$ and $13$. This rules out the undecided graphs on the last two vertex sets. Together with the case $\{2,3,13\}$, which is settled in a companion paper, it completes the two classifications. The proof has two steps. An analysis of elements of order $91$ and $13 \cdot 3^c$ yields a $2$-group $H$ acting on an elementary abelian $13$-group $E$ such that every element of $H$ is conjugate to its inverse and every $w \in E$ is mapped to $w^5$ by some element of $H$. We then show that such an action is monomial, and that the vector $(2, 1, \dots, 1)$ in a monomial basis is not mapped to its fifth power by any element of $H$. Examples show that none of the hypotheses can be dropped. The main theorem and the exclusion of these graphs have been formalized in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $G$ be a finite group and let $\pi(G)$ be the set of prime divisors of $|G|$. An element $x \in G$ is \emph{rational} if all generators of $\langle x \rangle$ are conjugate to $x$ in $G$, and \emph{semi-rational}~\cite{CD10} if there is an integer $r_x$ such that every generator of $\langle x \rangle$ is conjugate to $x$ or to $x^{r_x}$. The group $G$ is \emph{rational} or \emph{semi-rational} if all its elements have the respective property. Following del R\'io and Vergani~\cite{dRV26}, who introduced the notion (see also~\cite{CM26,JM26}), $G$ is \emph{uniformly semi-rational} (USR), or \emph{$m$-semi-rational}, if one integer $m$ coprime to $\expG(G)$ can be used as $r_x$ for all $x \in G$. For $m = -1$ one obtains the \emph{inverse semi-rational} or \emph{cut} groups~\cite{BKMdR23,DGLdR26}; for solvable rational groups see~\cite{DGLdR25}.
+
+The \emph{Gruenberg--Kegel graph} (or \emph{prime graph}) $\GK(G)$~\cite{Wil81,Luc99} is the undirected graph on $\pi(G)$ in which $p$ and $q$ are adjacent if $G$ has an element of order $pq$. The \emph{N-prime graph} $\Gamma_N(G)$~\cite{PdRV26} is the directed graph on $\pi(G)$ with an arc $q \to p$ if some element of order $q$ normalizes a subgroup of order $p$. The order of a finite solvable USR group has only the prime divisors $2$, $3$, $5$, $7$, and $13$; see~\cite[Proposition~2.1]{JM26}, which quotes~\cite{CM26}, and compare~\cite{Ten12,PV26} for the related class of quadratic rational groups.
+
+A group is \emph{metanilpotent} if it has a nilpotent normal subgroup with nilpotent quotient. For these groups, Jindal and Maheshwary~\cite[Theorem~4.1, Figure~1]{JM26} showed that the prime graph of a nontrivial metanilpotent USR group is one of $23$ graphs (a)--(w), all of which are realized, or one of the graphs
+\[
+  (\mathrm{x}^*) = (2 - 3 - 13), \qquad
+  (\mathrm{y}^*) = K_4 \text{ on } \{2, 3, 7, 13\}, \qquad
+  (\mathrm{z}^*) = K_5 \text{ on } \{2, 3, 5, 7, 13\},
+\]
+which they left undecided. They also noted that $(\mathrm{y}^*)$ and $(\mathrm{z}^*)$ are either both realized or both not realized~\cite[Remark~4.2]{JM26}. Similarly, the N-prime graph is one of $24$ realized graphs [a]--[x] or one of three undecided graphs $[\mathrm{x}^*]$, $[\mathrm{y}^*]$, $[\mathrm{z}^*]$ on the same vertex sets~\cite[Theorem~6.2, Figure~2]{JM26}.
+
+The graphs $(\mathrm{x}^*)$ and $[\mathrm{x}^*]$ are excluded, even for solvable semi-rational groups, in the companion paper~\cite{Hon26}; see also~\cite{CDPdRV26}, where the same graph was left open in a different classification. That argument depends on the absence of elements of order $26$, which forces involutions to act without fixed points on normal $13$-sections. In $(\mathrm{y}^*)$ and $(\mathrm{z}^*)$, on the other hand, $2$ and $13$ are adjacent, so a different method is needed. The main result of this paper does not refer to graphs at all.
+
+\begin{theorem}\label{thm:main}
+Let $G$ be a finite metanilpotent semi-rational group. Then $7$ and $13$ do not both divide $|G|$.
+\end{theorem}
+
+\begin{corollary}\label{cor:graphs}
+\leavevmode
+\begin{enumerate}
+  \item No finite metanilpotent semi-rational group has one of the prime graphs $(\mathrm{y}^*)$, $(\mathrm{z}^*)$ or one of the N-prime graphs $[\mathrm{y}^*]$, $[\mathrm{z}^*]$.
+  \item The prime graphs of nontrivial finite metanilpotent USR groups are precisely the graphs \textup{(a)--(w)} of~\cite[Figure~1]{JM26}, and their N-prime graphs are precisely the graphs \textup{[a]--[x]} of~\cite[Figure~2]{JM26}.
+  \item If $G$ is a finite metanilpotent USR group, then $|\pi(G)| \le 4$.
+\end{enumerate}
+\end{corollary}
+
+Part~(2) combines part~(1) with the classification of~\cite{JM26} and with~\cite{Hon26}. The bound in~(3) is attained; see Theorem~\ref{thm:boundaries}(2).
+
+\begin{remark}
+In the preprint~\cite{JM26}, the drawing of $[\mathrm{y}^*]$ in Figure~2 lacks the arc $13 \to 3$, while the text describes the undecided N-prime graphs as those whose prime graphs were undecided in~\cite[Theorem~4.1]{JM26}, which points to the graph with all $12$ arcs on $\{2, 3, 7, 13\}$. Corollary~\ref{cor:graphs}(1) holds for either reading, because it only uses the vertex set.
+\end{remark}
+
+The proof of Theorem~\ref{thm:main} reduces to the following statement on actions of $2$-groups.
+
+\begin{theorem}\label{thm:monomial}
+Let $H$ be a finite $2$-group in which every element is conjugate to its inverse, let $E$ be a nontrivial finite elementary abelian $13$-group, and let $\Phi \colon H \to \Aut(E)$ be a homomorphism.
+\begin{enumerate}
+  \item There is a basis $b_1, \dots, b_d$ of $E$ over $\mathbb{F}_{13}$ such that every $\Phi(h)$, $h \in H$, permutes the lines $\langle b_1 \rangle, \dots, \langle b_d \rangle$ and has the form $b_i \mapsto c_h(i)\,b_{\sigma_h(i)}$ with $c_h(i) \in \{1, 5, 8, 12\}$.
+  \item If $b_1, \dots, b_d$ is such a basis, then the vector $v^* = 2b_1 + b_2 + \cdots + b_d$ satisfies $\Phi(h)(v^*) \neq 5v^*$ for all $h \in H$.
+\end{enumerate}
+\end{theorem}
+
+Part~(1) does not use the hypothesis on inverses. In part~(2) this hypothesis cannot be omitted, as the action of a cyclic group of order $4$ by the scalar $5$ shows. Theorem~\ref{thm:monomial} is related to a result of Deb\'on~\cite[Theorem~A]{Deb26}, which generalizes a theorem of Heged\H{u}s: if a finite rational $2$-group acts faithfully on a nonzero finite-dimensional vector space $V$ over $\mathbb{F}_p$, $p \ge 5$, and if for all $v \in V$ and $\lambda \in \mathbb{F}_p^\times$ some element of the group maps $v$ to $\lambda v$, then $p = 5$. For $p = 13$ this condition is never satisfied by a $2$-group, because the scalar $3$ has order $3$; part~(2) concerns the single scalar $5$, of order $4$, and assumes only that every element of $H$ is conjugate to its inverse.
+
+Finally, the hypotheses of Theorem~\ref{thm:main} are necessary.
+
+\begin{theorem}\label{thm:boundaries}
+Let $Q_8 \le \mathrm{SL}_2(5)$ act naturally on $\mathbb{F}_5^2$, and let $C_6$ act faithfully on $C_{13}$. Put $H_{200} = \mathbb{F}_5^2 \rtimes Q_8$ and $F_{78} = C_{13} \rtimes C_6$.
+\begin{enumerate}
+  \item The group $S_7 \times H_{200} \times F_{78}$ of order $78{,}624{,}000$ is uniformly semi-rational with $m = 11$. Its prime graph is $(\mathrm{z}^*)$ and its N-prime graph is the complete directed graph on $\{2, 3, 5, 7, 13\}$. It is not metanilpotent.
+  \item The group $H_{200} \times F_{78}$ of order $15{,}600$ is metanilpotent and uniformly semi-rational with $m = 11$, and its order has the prime divisors $2, 3, 5, 13$.
+  \item The cyclic group $C_{546}$ and the group $C_{14} \times F_{78}$ are metanilpotent and not semi-rational. The first has prime graph $(\mathrm{y}^*)$ and the complete directed graph on $\{2, 3, 7, 13\}$ as its N-prime graph. The N-prime graph of the second is obtained from this complete directed graph by omitting the arc $13 \to 3$.
+\end{enumerate}
+\end{theorem}
+
+The group in part~(1) is not solvable. We do not consider whether ``metanilpotent'' can be replaced by ``solvable'' in Theorem~\ref{thm:main}.
+
+The results have been formalized in Lean~4; see Section~\ref{sec:formal}.
+
+\section{Reduction to an Action of a \texorpdfstring{$2$}{2}-Group}\label{sec:reduction}
+
+All groups are finite. For $x \in G$ of order $n$ put
+\[
+  B_G(x) = \bigl\{u \in (\mathbb{Z}/n\mathbb{Z})^\times : x^u \text{ is conjugate to } x \text{ in } G\bigr\}
+  \cong N_G(\langle x \rangle)/C_G(x).
+\]
+Semi-rationality passes to quotients. Part~(2) of the next lemma is~\cite[Theorem~4.14(ii)]{CM26}, and Lemma~\ref{lem:q2-inv} is contained in~\cite[Theorem~4.16]{CM26} (numbering of the arXiv version); we include the short proofs.
+
+\begin{lemma}\label{lem:prelim}
+\leavevmode
+\begin{enumerate}
+  \item If $x \in G$ is semi-rational, then $B_G(x)$ has index at most $2$ in $(\mathbb{Z}/\ord(x)\mathbb{Z})^\times$. In particular, it contains all squares.
+  \item If $Q$ is a nilpotent semi-rational group, then $\pi(Q) \subseteq \{2, 3\}$.
+  \item If $R$ is a rational group, $S$ is an $m$-semi-rational group, and $m$ is coprime to $\expG(R)$, then $R \times S$ is $m$-semi-rational.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) If $u, v \notin B_G(x)$, then $x^u$ and $x^v$ are both conjugate to $x^{r_x}$, so $uv^{-1} \in B_G(x)$.
+
+(2) If $p$ divides $|Q|$, then $Z(Q)$ has an element $c$ of order $p$. Since $B_Q(c) = 1$, (1) gives $p - 1 \le 2$.
+
+(3) Let $(x, y) \in R \times S$ and let $k$ be coprime to its order. Then $x$ is conjugate to $x^k$ and to $x^m$, and $y^k$ is conjugate to $y$ or to $y^m$. So $(x, y)^k$ is conjugate to $(x, y)$ or to $(x, y)^m$.
+\end{proof}
+
+Besides Lemma~\ref{lem:prelim}(2), nilpotency of the quotient enters mainly through the next lemma.
+
+\begin{lemma}\label{lem:index2}
+Let $\pi \colon G \to Q$ be a homomorphism onto a nilpotent group $Q$, and let $z \in G$ be a semi-rational element of order $n$ such that $3$ divides $\ord(\pi(z))$. Then
+\[
+  B_G(z) = \bigl\{k \in (\mathbb{Z}/n\mathbb{Z})^\times : k \equiv 1 \pmod 3\bigr\}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $k \in B_G(z)$ and choose $h \in Q$ with $h\pi(z)h^{-1} = \pi(z)^k$. Let $q \neq 1$ be the $3$-part of $\pi(z)$. Then $hqh^{-1} = q^k$. Since $Q$ is nilpotent, only the $3$-part of $h$ acts nontrivially on $\langle q \rangle$, so $h$ induces an automorphism of $3$-power order on $\langle q \rangle$, and hence the trivial automorphism on $\langle q \rangle/\langle q^3 \rangle \cong C_3$. Therefore $k \equiv 1 \pmod 3$. This shows that $B_G(z)$ is contained in the group on the right-hand side, which has index $2$ in $(\mathbb{Z}/n\mathbb{Z})^\times$. By Lemma~\ref{lem:prelim}(1) the two groups are equal.
+\end{proof}
+
+\begin{lemma}\label{lem:q2-inv}
+Let $Q$ be a nilpotent semi-rational group with $3 \mid |Q|$, and let $Q_2$ be its Sylow $2$-subgroup. Then every element of $Q_2$ is conjugate to its inverse in $Q_2$.
+\end{lemma}
+
+\begin{proof}
+Let $u \in Q_2$ have order $2^m$, and let $c \in Z(Q)$ have order $3$. By Lemma~\ref{lem:index2}, applied to the identity map of $Q$ and to $z = uc$, the group $B_Q(uc)$ contains the class $k$ modulo $3 \cdot 2^m$ with $k \equiv 1 \pmod 3$ and $k \equiv -1 \pmod{2^m}$. So there is $h \in Q$ with $huh^{-1} = u^{-1}$. The part of $h$ of odd order commutes with $u$, so $h$ may be replaced by its $2$-part.
+\end{proof}
+
+\begin{remark}\label{rem:hol8}
+Under the hypotheses of Lemma~\ref{lem:q2-inv} the exponent of $Q_2$ need not divide $4$. Let $\Hol(C_8) = C_8 \rtimes \Aut(C_8)$, a group of order $32$. A direct computation shows that $\Hol(C_8) \times C_3$ is uniformly semi-rational with $m = 11$; it has exponent $24$.
+\end{remark}
+
+\begin{proposition}\label{prop:reduction}
+Let $G$ be a finite metanilpotent semi-rational group such that $7$ and $13$ divide $|G|$. Then there are a finite $2$-group $H$ in which every element is conjugate to its inverse, a nontrivial elementary abelian $13$-group $E$, and a homomorphism $\Phi \colon H \to \Aut(E)$ such that for every $w \in E \setminus \{1\}$ there is $u \in H$ with $\Phi(u)(w) = w^5$.
+\end{proposition}
+
+\begin{proof}
+Let $N$ be a nilpotent normal subgroup of $G$ with nilpotent quotient $Q = G/N$, and let $\pi \colon G \to Q$ be the projection. By Lemma~\ref{lem:prelim}(2), $\pi(Q) \subseteq \{2, 3\}$, so $7$ and $13$ divide $|N|$. For $p \in \{7, 13\}$ let $N_p$ be the Sylow $p$-subgroup of $N$, and put
+\[
+  E_p = \{w \in Z(N_p) : w^p = 1\}.
+\]
+This is a nontrivial elementary abelian normal $p$-subgroup of $G$. It is centralized by $N$, because $N$ is nilpotent. In particular, $E_7$ and $E_{13}$ commute, and the conjugation action of $G$ on $E_{13}$ factors through a homomorphism $\Phi_Q \colon Q \to \Aut(E_{13})$.
+
+Fix $x \in E_7 \setminus \{1\}$ and let $w \in E_{13} \setminus \{1\}$ be arbitrary. The element $xw$ has order $91$. The class in $(\mathbb{Z}/91\mathbb{Z})^\times$ that is $4$ modulo $7$ and $1$ modulo $13$ is a square, so by Lemma~\ref{lem:prelim}(1) there is $g \in G$ with
+\[
+  gxg^{-1} = x^4 \qquad\text{and}\qquad gwg^{-1} = w.
+\]
+Write $\ord(g) = 3^a m$ with $3 \nmid m$ and put $y = g^m$. Then $y$ is a $3$-element that commutes with $w$. Since $4$ has order $3$ modulo $7$, we have $yxy^{-1} = x^{4^m} \neq x$, so $y \notin N$ and $\pi(y) \neq 1$. In particular, $3$ divides $|Q|$.
+
+Let $3^c = \ord(y)$. The element $z = wy$ has order $13 \cdot 3^c$, and $\pi(z) = \pi(y)$ has order divisible by $3$. By Lemma~\ref{lem:index2}, $B_G(z)$ contains the class that is $5$ modulo $13$ and $1$ modulo $3^c$. So there is $h \in G$ with $hwh^{-1} = w^5$. Write $\ord(h) = 2^e l$ with $l$ odd. The $2$-element $h^l$ maps $w$ to $w^{5^l}$, where $5^l \equiv 5$ or $5^l \equiv 8 \equiv 5^3 \pmod{13}$. Hence $t = h^l$ or $t = h^{3l}$ is a $2$-element with $twt^{-1} = w^5$.
+
+Let $H$ be the Sylow $2$-subgroup of the nilpotent group $Q$, let $E = E_{13}$, and let $\Phi$ be the restriction of $\Phi_Q$ to $H$. Then $u = \pi(t) \in H$ satisfies $\Phi(u)(w) = w^5$. By Lemma~\ref{lem:q2-inv} every element of $H$ is conjugate to its inverse in $H$.
+\end{proof}
+
+\section{Monomial Actions over \texorpdfstring{$\mathbb{F}_{13}$}{F13}}\label{sec:monomial}
+
+The next lemma is a special case of the description of the Sylow $2$-subgroups of $\GL_d(q)$ by Carter and Fong~\cite{CF64}. We include the short proof.
+
+\begin{lemma}\label{lem:v2-gl}
+Let $U_4 = \{1, 5, 8, 12\}$ be the subgroup of order $4$ of $\mathbb{F}_{13}^\times$, and let $M_d = {U_4 \wr S_d} \le \GL_d(\mathbb{F}_{13})$ be the group of monomial matrices with nonzero entries in $U_4$. Then $|M_d|$ and $|\GL_d(\mathbb{F}_{13})|$ have the same $2$-part. Consequently, every $2$-subgroup of $\GL_d(\mathbb{F}_{13})$ is conjugate to a subgroup of $M_d$.
+\end{lemma}
+
+\begin{proof}
+Let $v_2$ denote the $2$-adic valuation. We have $v_2(13^k - 1) = 2 + v_2(k)$ for all $k \ge 1$: for odd $k$ this holds because $13^k \equiv 5 \pmod 8$, and $13^{2k} - 1 = (13^k - 1)(13^k + 1)$ with $13^k + 1 \equiv 2 \pmod 4$. Hence
+\[
+  v_2(|\GL_d(\mathbb{F}_{13})|) = \sum_{k=1}^d v_2(13^k - 1) = 2d + v_2(d!) = v_2(4^d\, d!) = v_2(|M_d|).
+\]
+So a Sylow $2$-subgroup of $M_d$ is a Sylow $2$-subgroup of $\GL_d(\mathbb{F}_{13})$, and the last statement follows from Sylow's theorem.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:monomial}]
+Part~(1) is Lemma~\ref{lem:v2-gl}, applied to $\Phi(H)$. For part~(2), suppose that $\Phi(h)(v^*) = 5v^*$ for some $h \in H$, and write $\sigma = \sigma_h$ and $c = c_h$. Let $f(1) = 2$ and $f(i) = 1$ for $i \ge 2$, so that $v^* = \sum_i f(i)b_i$. Comparing the coefficients of $b_{\sigma(i)}$ gives
+\begin{equation}\label{eq:coord}
+  c(i) f(i) = 5 f(\sigma(i)) \qquad (1 \le i \le d).
+\end{equation}
+Since $c(i)^4 = 5^4 = 1$, we get $f(i)^4 = f(\sigma(i))^4$. But $f(1)^4 = 16 = 3$ and $f(i)^4 = 1$ for $i \ge 2$, so $\sigma(1) = 1$. Then $f(\sigma(i)) = f(i)$ for all $i$, and~\eqref{eq:coord} yields $c(i) = 5$ for all $i$. In other words, $\Phi(h) = 5P$, where $P$ is the permutation matrix of $\sigma$.
+
+The multiplicity of an eigenvalue $\lambda \in \{1, -1\}$ of $P$ is the number of cycles of $\sigma$ in the case $\lambda = 1$, and the number of cycles of even length in the case $\lambda = -1$. Since $\sigma$ has the fixed point $1$,
+\[
+  \dim\ker(\Phi(h) - 5) = \dim\ker(P - 1) > \dim\ker(P + 1) = \dim\ker(\Phi(h) - 8).
+\]
+On the other hand, $h$ is conjugate to $h^{-1}$ in $H$, and $\ker(\Phi(h)^{-1} - 5) = \ker(\Phi(h) - 8)$ because $5 \cdot 8 = 1$ in $\mathbb{F}_{13}$. So the two dimensions are equal, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:graphs}]
+If $G$ were a finite metanilpotent semi-rational group with $7$ and $13$ dividing $|G|$, then Proposition~\ref{prop:reduction} would give an action in which every nontrivial element of $E$ is mapped to its fifth power by some element of $H$. This contradicts Theorem~\ref{thm:monomial}, since $v^* \neq 0$.
+
+Part~(1) of the corollary follows because the vertex sets of the four graphs contain $7$ and $13$. Part~(2) follows from part~(1), from~\cite[Theorems~4.1 and~6.2]{JM26}, and from~\cite[Theorem~1.1 and Corollary~1.2]{Hon26}. Part~(3) follows from Theorem~\ref{thm:main} and $\pi(G) \subseteq \{2, 3, 5, 7, 13\}$.
+\end{proof}
+
+\section{Examples}\label{sec:boundaries}
+
+\begin{proof}[Proof of Theorem~\ref{thm:boundaries}]
+\emph{The group $F_{78}$ is $11$-semi-rational.} Let $x \in F_{78}$ be nontrivial. If $\ord(x) = 13$, then $B(x)$ is the group of squares in $(\mathbb{Z}/13\mathbb{Z})^\times$, and $11$ is not a square modulo $13$. Otherwise $x$ is conjugate to an element of $C_6$, so $\ord(x)$ divides $6$ and the generators of $\langle x \rangle$ are among $x$ and $x^{-1} = x^{11}$. Note that $\expG(F_{78}) = 78$.
+
+\emph{The group $H_{200}$ is rational.} Recall that $Q_8$ acts on $\mathbb{F}_5^2 \setminus \{0\}$ without fixed points. Each of the six elements of order $4$ of $Q_8$ has the eigenvalues $2$ and $3$, so each of the three cyclic subgroups of order $4$ preserves two lines of $\mathbb{F}_5^2$. No line is preserved by two of these subgroups, since otherwise $Q_8$ would act faithfully on a line. So each of the six lines is preserved by a cyclic subgroup of order $4$, which acts on it as $\mathbb{F}_5^\times$. Hence every element of order $5$ is rational. An element outside $\mathbb{F}_5^2$ is conjugate to an element of $Q_8$, and every element of $Q_8$ is conjugate to its inverse. Note that $\expG(H_{200}) = 20$.
+
+\emph{Parts (1) and (2).} Symmetric groups are rational, and $\expG(S_7) = 420$. As $11$ is coprime to $20$ and to $420$, Lemma~\ref{lem:prelim}(3) shows that both products are $11$-semi-rational. The group $H_{200} \times F_{78}$ is a product of metanilpotent groups, hence metanilpotent, and its order is $2^4 \cdot 3 \cdot 5^2 \cdot 13$. For two distinct primes in $\{2, 3, 5, 7, 13\}$, the group $S_7 \times H_{200} \times F_{78}$ has commuting elements of these orders: elements of order $2$, $3$, and $7$ can be chosen in $S_7$, of order $5$ in $H_{200}$, and of order $2$, $3$, and $13$ in $F_{78}$, always in different factors. So both graphs are complete. By Theorem~\ref{thm:main}, the group is not metanilpotent.
+
+\emph{Part (3).} The statements on $C_{546}$ are clear, since $546 = 2 \cdot 3 \cdot 7 \cdot 13$. Let $G = C_{14} \times F_{78}$. The central elements of order $2$ and $7$ provide all arcs between $2$ or $7$ and any other prime. An element of order $3$ of $F_{78}$ normalizes the normal subgroup of order $13$, which gives $3 \to 13$. If an element of order $13$ normalized a subgroup of order $3$, it would centralize it; but elements of order $3$ and $13$ of $G$ lie in $F_{78}$, which has no element of order $39$. So $13 \to 3$ is the only missing arc. Both groups are metanilpotent, and they are not semi-rational by Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{Formal Verification}\label{sec:formal}
+
+Theorems~\ref{thm:main}, \ref{thm:monomial}, and~\ref{thm:boundaries} and parts~(1) and~(3) of Corollary~\ref{cor:graphs} have been formalized in Lean~4.35.0 with Mathlib (commit \texttt{56a005855ea17e0b0958f73ec801ae140b0a1679}). In the formal version of part~(3), the bound is stated for the number of prime divisors in $\{2, 3, 5, 7, 13\}$ of a metanilpotent semi-rational group; the fact that there are no other prime divisors in the USR case is quoted from the literature. Corollary~\ref{cor:graphs}(2) depends on the classification in~\cite{JM26}, which is not formalized. The graph $[\mathrm{y}^*]$ is treated in both readings. Table~\ref{tab:summary} lists the main declarations. The printed proofs follow the same strategy as the formal ones, but several steps are arranged differently. For instance, the comparison of eigenspace dimensions in the proof of Theorem~\ref{thm:monomial}(2) is replaced in the formal proof by an injection between finite sets, and the formal version of Theorem~\ref{thm:monomial}(2) only states that some nontrivial $w \in E$ is not mapped to $w^5$ by any element of $H$; the vector $v^*$ appears in its proof. The declarations for Theorem~\ref{thm:boundaries} are existence statements; the groups, their orders, and $m = 11$ appear in the constructions in the module \texttt{Meta713Boundaries}.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Main Lean declarations (namespace \texttt{Meta713SR}).}\label{tab:summary}
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{0.24\textwidth}
+  >{\raggedright\arraybackslash}p{0.70\textwidth}@{}}
+\toprule
+Result & Declaration \\
+\midrule
+Theorem~\ref{thm:main} & \texttt{not\_\allowbreak dvd\_\allowbreak seven\_\allowbreak and\_\allowbreak thirteen\_\allowbreak of\_\allowbreak metanilpotent\_\allowbreak semiRational}, \texttt{not\_\allowbreak dvd\_\allowbreak seven\_\allowbreak and\_\allowbreak thirteen\_\allowbreak of\_\allowbreak metanilpotent\_\allowbreak usr} \\
+Corollary~\ref{cor:graphs}(1) & \texttt{not\_\allowbreak exists\_\allowbreak metanilpotent\_\allowbreak semiRational\_\allowbreak gk\_\allowbreak yStar}, \texttt{\dots\_\allowbreak gk\_\allowbreak zStar}, \texttt{\dots\_\allowbreak nprime\_\allowbreak yStar\_\allowbreak figure}, \texttt{\dots\_\allowbreak nprime\_\allowbreak yStar\_\allowbreak complete}, \texttt{\dots\_\allowbreak nprime\_\allowbreak zStar}, and the same names with \texttt{usr} for \texttt{semiRational} \\
+Corollary~\ref{cor:graphs}(3) & \texttt{card\_\allowbreak filter\_\allowbreak usr\_\allowbreak primes\_\allowbreak le\_\allowbreak four} \\
+Proposition~\ref{prop:reduction} & \texttt{reduction\_\allowbreak to\_\allowbreak q2\_\allowbreak pow5\_\allowbreak action} \\
+Theorem~\ref{thm:monomial} & \texttt{exists\_\allowbreak monomialFrame}, \texttt{not\_\allowbreak forall\_\allowbreak exists\_\allowbreak pow5\_\allowbreak of\_\allowbreak monomialFrame} \\
+Theorem~\ref{thm:boundaries}(1) & \texttt{exists\_\allowbreak usr\_\allowbreak zStar\_\allowbreak not\_\allowbreak metanilpotent} \\
+Theorem~\ref{thm:boundaries}(2) & \texttt{exists\_\allowbreak metanilpotent\_\allowbreak usr\_\allowbreak five\_\allowbreak and\_\allowbreak thirteen} \\
+Theorem~\ref{thm:boundaries}(3) & \texttt{exists\_\allowbreak metanilpotent\_\allowbreak yStar\_\allowbreak not\_\allowbreak semiRational}, \texttt{exists\_\allowbreak metanilpotent\_\allowbreak nprime\_\allowbreak yStar\_\allowbreak figure\_\allowbreak not\_\allowbreak semiRational} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The development consists of five modules. It contains no \texttt{sorry} and no \texttt{native\_decide}, and the declarations in the table depend only on the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. They were rechecked with \texttt{leanchecker} and, after export, with the external checkers \texttt{nanoda\_bin}, \texttt{con-ron}, and \texttt{con-leche}. The computations for the group in Remark~\ref{rem:hol8}, for $H_{200}$, $F_{78}$, and $C_{14} \times F_{78}$, and the graphs of the other groups in Theorem~\ref{thm:boundaries} are repeated in exact integer arithmetic by the script \texttt{verify\_\allowbreak metanilpotent\_\allowbreak 7\_13\_sr.py}. The Lean sources, the build files, the script, and a verification record are supplied as ancillary files with the manuscript.
+
+\section*{Declaration of AI Assistance}
+
+Large language model systems (Anthropic Claude and Google Gemini) were used for literature comparison, testing of examples, drafting of the manuscript, and writing of the Lean formalization and the Python script. The author takes full responsibility for the content.
+
+\begin{thebibliography}{CDPdRV26}
+
+\bibitem[BKMdR23]{BKMdR23}
+A.~B\"achle, A.~Kiefer, S.~Maheshwary, and \'A.~del R\'io,
+\emph{Gruenberg--Kegel graphs: cut groups, rational groups and the prime graph question},
+Forum Math.\ \textbf{35} (2023), no.~2, 409--429.
+
+\bibitem[CD10]{CD10}
+D.~Chillag and S.~Dolfi,
+\emph{Semi-rational solvable groups},
+J.~Group Theory \textbf{13} (2010), no.~4, 535--548.
+
+\bibitem[CDPdRV26]{CDPdRV26}
+I.~Crispi, S.~C.~Deb\'on, E.~Pacifici, \'A.~del R\'io, and M.~Vergani,
+\emph{The Gruenberg--Kegel graph of finite solvable groups that are character-quadratic or semi-rational},
+arXiv preprint \texttt{arXiv:2606.29037v3} (2026).
+
+\bibitem[CF64]{CF64}
+R.~Carter and P.~Fong,
+\emph{The Sylow $2$-subgroups of the finite classical groups},
+J.~Algebra \textbf{1} (1964), 139--151.
+
+\bibitem[CM26]{CM26}
+S.~Chahal and S.~Maheshwary,
+\emph{Cut groups: the progress and the problems},
+S\~ao Paulo J.~Math.\ Sci.\ \textbf{20} (2026), no.~2, Paper No.~27; \texttt{arXiv:2505.09281v1}.
+
+\bibitem[Deb26]{Deb26}
+S.~C.~Deb\'on,
+\emph{A generalization of a result of Heged\H{u}s},
+Algebr.\ Represent.\ Theory \textbf{29} (2026), no.~4, 965--972; \texttt{arXiv:2602.20977v1}.
+
+\bibitem[DGLdR25]{DGLdR25}
+S.~C.~Deb\'on, D.~Garc\'ia-Lucas, and \'A.~del R\'io,
+\emph{Corrigendum to ``The Gruenberg--Kegel graph of finite solvable rational groups'' [J.~Algebra 642 (2024) 470--479]},
+J.~Algebra \textbf{677} (2025), 618--629.
+
+\bibitem[DGLdR26]{DGLdR26}
+S.~C.~Deb\'on, D.~Garc\'ia-Lucas, and \'A.~del R\'io,
+\emph{Gruenberg--Kegel graphs with four edges of finite solvable cut groups},
+arXiv preprint \texttt{arXiv:2604.01817} (2026).
+
+\bibitem[dRV26]{dRV26}
+\'A.~del R\'io and M.~Vergani,
+\emph{Uniformly semi-rational groups},
+J.~Algebra \textbf{687} (2026), 743--762.
+
+\bibitem[Hon26]{Hon26}
+J.-H.~Hong,
+\emph{The Gruenberg--Kegel graph $2 - 3 - 13$ and the N-prime graph $[\mathrm{x}^*]$ are not realized by finite solvable semi-rational groups},
+preprint, Zenodo, 2026.
+\href{https://doi.org/10.5281/zenodo.25819814}{\texttt{doi:10.5281/zenodo.25819814}}.
+
+\bibitem[JM26]{JM26}
+A.~Jindal and S.~Maheshwary,
+\emph{Prime and N-Prime graphs of solvable uniformly semi-rational groups},
+arXiv preprint \texttt{arXiv:2607.18880v1} (2026).
+
+\bibitem[Luc99]{Luc99}
+M.~S.~Lucido,
+\emph{Prime graph components of finite almost simple groups},
+Rend.\ Sem.\ Mat.\ Univ.\ Padova \textbf{102} (1999), 1--22.
+
+\bibitem[PdRV26]{PdRV26}
+E.~Pacifici, \'A.~del R\'io, and M.~Vergani,
+\emph{The N-prime graph and the Subgroup Isomorphism Problem},
+J.~Lond.\ Math.\ Soc.\ (2) \textbf{113} (2026), no.~6, Paper No.~e70584.
+
+\bibitem[PV26]{PV26}
+E.~Pacifici and M.~Vergani,
+\emph{On quadratic rational Frobenius groups},
+Comm.\ Algebra \textbf{54} (2026), no.~3, 1061--1081.
+
+\bibitem[Ten12]{Ten12}
+J.~F.~Tent,
+\emph{Quadratic rational solvable groups},
+J.~Algebra \textbf{363} (2012), 73--82.
+
+\bibitem[Wil81]{Wil81}
+J.~S.~Williams,
+\emph{Prime graph components of finite groups},
+J.~Algebra \textbf{69} (1981), no.~2, 487--513.
+
+\end{thebibliography}
+
+\end{document}
